@@ -2,7 +2,9 @@
 
 [![Ouvrir dans Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://forward-to-the-past.streamlit.app/) · **App en ligne : https://forward-to-the-past.streamlit.app/**
 
-**Version 10.4** (27/11/2026) · nouveautés : base `data/Catalogue_CNC_VF.csv` (synopsis en français, 10 acteurs par film), affiche « introuvable » pour les films sans jaquette ou en erreur TMDB, bouton Mobile et « ? » cliquables sur Streamlit Cloud. Détails et limites : `BUGS_ET_RISQUES.md`, section E.
+**Version 10.5** (30/11/2026) · nouveautés : base `data/Catalogue_CNC_VF.csv` enrichie (53 colonnes, 7 356 films : résumés complets, origine de production recalculée, sagas revues, 29 colonnes nouvelles pour la suite du projet).
+
+Version 10.4 (27/11/2026) · nouveautés : base `data/Catalogue_CNC_VF.csv` (synopsis en français, 10 acteurs par film), affiche « introuvable » pour les films sans jaquette ou en erreur TMDB, bouton Mobile et « ? » cliquables sur Streamlit Cloud. Détails et limites : `BUGS_ET_RISQUES.md`, section E.
 
 Version 9.1 (23/11/2026) · nouveautés : 6 corrections (voir `BUGS_ET_RISQUES.md`, section B) et guide de personnalisation interactif (`GUIDE_PERSONNALISATION.html`). Pour démarrer : `LISEZ_D_ABORD.md`.
 
@@ -189,7 +191,7 @@ Forward_To_The_Past/
 
 | Symptôme | Solution |
 |---|---|
-| « Affiche introuvable » partout | Pas d'accès à `image.tmdb.org` : les 39 affiches locales restent affichées, les autres montrent `static/affiche_introuvable.png` (aussi utilisée pour les 19 films sans jaquette) |
+| « Affiche introuvable » partout | Pas d'accès à `image.tmdb.org` : les 39 affiches locales restent affichées, les autres montrent `static/affiche_introuvable.png` (aussi utilisée pour les 5 films sans jaquette) |
 | Ancienne affiche ou ancien comportement après une mise à jour sur Streamlit Cloud | Le serveur garde des modules en mémoire : *Manage app* › ⋮ › **Reboot app** |
 | Polices absentes | Vérifier que le dossier `static/polices/` est présent (polices servies localement) |
 | Catalogue introuvable | Placer `Catalogue_CNC_VF.csv` dans `data/` |
@@ -199,7 +201,9 @@ Forward_To_The_Past/
 
 - **Catalogue** (`data/Catalogue_CNC_VF.csv`) construit à partir de :
   - **IMDb Non-Commercial Datasets** (titres, notes, votes, casting, réalisation) — https://developer.imdb.com/non-commercial-datasets/ — information courtesy of IMDb (https://www.imdb.com), usage personnel et non commercial ;
-  - **TMDB** (affiches, synopsis, langues, pays) — *This product uses the TMDB API but is not endorsed or certified by TMDB* — https://www.themoviedb.org ;
+  - **TMDB** (affiches, synopsis, langues, pays, équipe technique, plateformes) — *This product uses the TMDB API but is not endorsed or certified by TMDB* — https://www.themoviedb.org ;
+  - **Wikidata** (identifiants, sagas, prix et nominations) — données CC0 — https://www.wikidata.org ;
+  - **registre des visas d'exploitation du CNC** (data.gouv.fr) pour relier les films au CNC ;
   - entrées en salles en France issues des données publiques du CNC.
 - **Usage pédagogique et non commercial** : projet du bootcamp Data Analyst (ciné-club « Forward To The Past », appel à projets CNC). Aucune exploitation commerciale du catalogue ni de l'app.
 - **Membres** : la base `data/fttp.db` n'est pas publiée (`.gitignore`) ; elle est recréée au lancement avec des membres de démonstration fictifs.

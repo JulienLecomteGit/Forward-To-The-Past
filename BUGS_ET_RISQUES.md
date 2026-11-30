@@ -63,9 +63,12 @@
 | V10.1 | Adresse absolue `/app/static/…` pour l'affiche : **inefficace** sur Cloud (renvoie la page HTML) | remplacée par la V10.2 |
 | V10.2 | Affiche renommée `affiche_introuvable.png` (nom ASCII) | `static/`, `config/chemins.py` |
 | V10.3 | Documentation à jour (README, LISEZ_D_ABORD, LISEZMOI_CODE, cette section) | documentation |
+| V10.5 | Nouvelle base `Catalogue_CNC_VF.csv` (53 colonnes) : résumés anglais complets (100 %), 5 films sans jaquette (au lieu de 19), origine de production recalculée (100 % France = pays « France » seul), 3 401 films français (au lieu de 3 273), sagas revues (Wikidata), `production_countries` en français séparé par « | ». Aucun changement de code | `data/` |
 | V10.4 | Nettoyage : branches de secours inutiles supprimées (`fc-absent`, `fj-vide`, `fl-vide`, `cv-sans` et leur CSS) ; nom de l'affiche écrit une seule fois (`config/chemins.py`), transmis au CSS par la variable `--affiche-introuvable` et à la recherche par un paramètre | `interface/`, `vues/`, `recherche/`, CSS |
 
 ### Effet sur les recommandations (kit de contrôle, même base de membres)
+V10.5 (nouvelle base, code inchangé) : précision@10, rappel@10 et taux de réussite **inchangés** ; « Pour toi » 95 % de films en commun avec la V10.4, « Films proches » 97 % ; badge « Ambassadeur du cinéma français » modifié pour 5 membres de démo (films français reclassés).
+
 Code V10 + ancienne base : aucun écart de calcul. Nouvelle base : « Pour toi » 88 % de films en commun avec la V9.1, « Films proches » 92 % ; précision@10 0,128 → 0,140, rappel@10 0,31 → 0,34. Cause : 10 acteurs par film.
 
 ### Limites connues
@@ -76,3 +79,6 @@ Code V10 + ancienne base : aucun écart de calcul. Nouvelle base : « Pour toi �
 | 24 | **Safari (iPhone) n'affiche pas le `::after` d'une image cassée** | 🟡 | si une affiche TMDB renvoie une erreur, case sombre au lieu de l'affiche introuvable (comme en V9.1) | aucune sans JavaScript (`st.html` retire `onerror`) |
 | 25 | **Le guide de personnalisation date de la V9.1** (voir point 13) : les 3 règles ajoutées en fin de `16_divers.css` n'y figurent pas | 🟡 | numéros de ligne de `16_divers.css` décalés de 5 lignes en fin de fichier | regénérer le guide |
 | 26 | **Données IMDb publiées dans le dépôt public** (décision du 27/11 pour que le site en ligne fonctionne ; voir point 18) | 🟠 | usage non commercial à respecter | dépôt privé ou CSV hors dépôt |
+| 27 | **Casting du « Retour du dragon » (tt0827709) identique à celui de « La Revanche du Frelon Vert »** (base V10.5) | 🟡 | casting probablement faux pour 1 film | corriger dans la prochaine base |
+| 28 | **3 colonnes incomplètes dans le fichier principal** (`accroche_fr` 77,6 %, `budget_usd` 74,5 %, `recettes_monde_usd` 77,5 %), contraire à la règle « 100 % dans le fichier principal » | ⚪ Info (aucun effet : l'app ne les lit pas) | — | les déplacer en annexe dans la prochaine base |
+| 29 | **Retraits de saga à confirmer** : « Les Visiteurs en Amérique » et « Zorro » (1975) n'ont plus de saga | 🟡 | « autre volet de la saga » ne les propose plus | confirmer avec l'équipe données |

@@ -36,7 +36,7 @@ python -m streamlit run app.py          # → http://localhost:8501
 | Mot de passe admin réel | `.streamlit/secrets.toml` → `ADMIN_MDP = "…"` (sinon variable `FTTP_ADMIN_MDP`, sinon « 007 » de démo) |
 
 ### Le contrôle de non-régression (kit `controle_fttp`, à côté du projet)
-Il compare votre version à la version de référence (aujourd'hui la V10.4, copiée dans `Forward_To_The_Past_v10`) : mêmes calculs, même affichage au pixel près.
+Il compare votre version à la version de référence (aujourd'hui la V10.5, copiée dans `Forward_To_The_Past_v10`) : mêmes calculs, même affichage au pixel près.
 ```powershell
 cd "C:\chemin\vers\FTTP\controle_fttp"
 python controler.py --reference ..\Forward_To_The_Past_v10 --candidat ..\Forward_To_The_Past --golden-seul   # calculs, ≈ 15 s
@@ -174,7 +174,7 @@ Tableau généré à partir des en-têtes des fichiers (toujours à jour avec le
 |---|---:|---|---|
 | `app.py` | 104 | Configuration de la page, bandeau (logo, Mobile, Admin, menu, compte), puis affichage de la page choisie. | `etat_initial`, `entete`, `main` |
 
-### `config/` — Valeurs réglables (chemins, couleurs, libellés, réglages du moteur…). Aucun calcul. (11 fichiers, 289 lignes)
+### `config/` — Valeurs réglables (chemins, couleurs, libellés, réglages du moteur…). Aucun calcul. (11 fichiers, 294 lignes)
 
 | Fichier | Lignes | Rôle | Fonctions principales |
 |---|---:|---|---|
@@ -183,7 +183,7 @@ Tableau généré à partir des en-têtes des fichiers (toujours à jour avec le
 | `affichage.py` | 44 | Constantes d'affichage partagées : emoji des genres, libellés des décennies, boutons de réaction, couleurs. | — |
 | `avatars.py` | 36 | Galerie d'avatars d'origine : catégories, libellés, avatar par défaut, anciennes clés des versions précédentes. | — |
 | `catalogue.py` | 27 | Paramètres du catalogue de films (fichier CSV) : nom, emplacements possibles, colonnes obligatoires, libellés. | — |
-| `chemins.py` | 17 | Emplacements des dossiers et adresses web de l'app, calculés une fois depuis la racine du projet. | — |
+| `chemins.py` | 22 | Emplacements des dossiers et adresses web de l'app, calculés une fois depuis la racine du projet. | — |
 | `donnees.py` | 16 | Constantes de la base de données : sécurité des mots de passe, types d'interactions, tranches d'âge, lieux. | — |
 | `gamification.py` | 8 | Niveaux de la gamification : (points d'expérience minimum, titre du niveau). | — |
 | `libelles.py` | 43 | Libellés et listes de choix des écrans : préférences, tris, onglets, humeurs, sauts dans le temps, étapes… | — |
@@ -198,26 +198,26 @@ Tableau généré à partir des en-têtes des fichiers (toujours à jour avec le
 | `calcul.py` | 30 | Petits calculs numériques réutilisés par le moteur et les données de démo. | `proximite`, `ramener_entre_0_et_1`, `rang_percentile` |
 | `texte.py` | 50 | Petites fonctions de texte réutilisées partout (aucune dépendance au reste du projet). | `normaliser`, `format_entrees`, `date_fr`, `annee_ou_vide`, `annee_entre_parentheses`, `annee_txt`, `nombre_fr` |
 
-### `donnees/` — Lecture du catalogue CSV et accès à la base SQLite. Aucune interface. (9 fichiers, 700 lignes)
+### `donnees/` — Lecture du catalogue CSV et accès à la base SQLite. Aucune interface. (9 fichiers, 708 lignes)
 
 | Fichier | Lignes | Rôle | Fonctions principales |
 |---|---:|---|---|
 | `__init__.py` | 5 | Données : base SQLite (un fichier par table ou sujet) et lecture du catalogue CSV. | — |
 | `base.py` | 132 | Base SQLite : emplacement du fichier, structure des tables, ouverture des connexions, lectures libres. | `maintenant`, `connexion`, `initialiser`, `nb_membres`, `requete` |
 | `carnet.py` | 40 | Carnet de séance (table seances) : date, lieu, note et avis d'un film vu ; une séance vaut « déjà vu » pour le moteur. | `seances`, `enregistrer_seance`, `retirer_seance` |
-| `catalogue.py` | 192 | Catalogue de films : recherche du fichier CSV, contrôle et nettoyage des colonnes, index (genres, personnes, résumés TF-IDF) et recherche par titre ou par nom. | `chemin_csv`, `Catalogue`, `lire_catalogue` |
+| `catalogue.py` | 200 | Catalogue de films : recherche du fichier CSV, contrôle et nettoyage des colonnes, index (genres, personnes, résumés TF-IDF) et recherche par titre ou par nom. | `chemin_csv`, `Catalogue`, `lire_catalogue` |
 | `interactions.py` | 68 | Avis des membres (table interactions) : ❤️ j'aime, 🤮 pas pour moi, ➕ à voir, déjà vu, notes. | `interactions`, `basculer`, `noter`, `toutes_interactions`, `version_communaute` |
 | `journal.py` | 20 | Journal d'activité (table evenements) : connexions, recherches, fiches ouvertes, actions de l'admin. | `journaliser` |
 | `membres.py` | 168 | Membres (tables utilisateurs et preferences) : inscription, connexion, profil, goûts déclarés, export et suppression RGPD, comptes de démonstration. | `creer_membre`, `email_existe`, `authentifier`, `membre`, `modifier_membre`, `changer_mdp`, `supprimer_membre`, `export_membre`, `ecrire_preferences`, `enregistrer_preferences`, `preferences`, `membres_demo`, `connecter_demo`, `liste_pour_selection` |
 | `reglages.py` | 36 | Réglages du moteur enregistrés par l'admin (table parametres) : lecture, écriture, date de modification. | `lire_parametres`, `ecrire_parametres`, `date_parametres` |
 | `securite.py` | 39 | Mots de passe : empreinte PBKDF2-SHA256 (600 000 itérations, sel unique — recommandation OWASP), vérification, robustesse. | `hacher`, `verifier`, `robustesse` |
 
-### `medias/` — Images : jaquettes des films, avatars des membres. (3 fichiers, 207 lignes)
+### `medias/` — Images : jaquettes des films, avatars des membres. (3 fichiers, 216 lignes)
 
 | Fichier | Lignes | Rôle | Fonctions principales |
 |---|---:|---|---|
 | `__init__.py` | 5 | Médias : images de l'app (avatars des membres, affiches des films). | — |
-| `affiches.py` | 25 | Affiches des films : image locale (static/affiches, fonctionne sans internet) sinon serveur d'images TMDB. | `affiches_locales`, `url_affiche` |
+| `affiches.py` | 34 | Affiches des films : image locale (static/affiches, fonctionne sans internet) sinon serveur d'images TMDB ; affiche de remplacement si le film n'a pas de jaquette. | `affiches_locales`, `url_affiche`, `URL_INTROUVABLE` |
 | `avatars.py` | 177 | Galerie d'avatars façon « Qui regarde ? » de Netflix, extensible depuis l'espace admin. | `catalogue`, `enregistrer_meta`, `categories`, `par_categorie`, `cle_valide`, `nom`, `url`, `data_uri`, `img`, `decouper_planche`, `importer_planche`, `apercu_planche` |
 
 ### `moteur/` — Le moteur de recommandation. Calculs purs, sans Streamlit. (7 fichiers, 783 lignes)
@@ -251,30 +251,30 @@ Tableau généré à partir des en-têtes des fichiers (toujours à jour avec le
 | `gamification.py` | 48 | Gamification : points d'expérience (XP), niveau atteint et badges avec leur progression. | `xp`, `niveau`, `badges` |
 | `navigation.py` | 36 | Navigation entre les écrans (mémorisée dans la session) : aller à une page, ouvrir une fiche film, revenir, se déconnecter. | `ouvrir_fiche`, `aller`, `retour`, `deconnecter` |
 
-### `interface/` — Briques d'affichage réutilisables et thème CSS. Elles dessinent, elles ne décident pas. (11 fichiers, 478 lignes)
+### `interface/` — Briques d'affichage réutilisables et thème CSS. Elles dessinent, elles ne décident pas. (11 fichiers, 481 lignes)
 
 | Fichier | Lignes | Rôle | Fonctions principales |
 |---|---:|---|---|
 | `__init__.py` | 6 | Interface : tout ce qui se voit à l'écran — thème CSS (dossier style/) et briques réutilisables (cartes, tuiles, barres, jaquettes, graphiques, Time Circuits). Elles dessinent, elles ne décident pas. | — |
 | `barres.py` | 32 | Barres de répartition colorées avec légende (« recette » du moteur, goûts d'un membre) et pastilles de goûts. | `barre`, `gouts_html` |
-| `cartes.py` | 95 | Cartes film (affiche, réactions ❤️ ➕ 🤮, score, chiffres) et grilles de cartes ; ligne compacte de « Mes films ». | `reactions`, `carte`, `grille`, `ligne_film` |
+| `cartes.py` | 94 | Cartes film (affiche, réactions ❤️ ➕ 🤮, score, chiffres) et grilles de cartes ; ligne compacte de « Mes films ». | `reactions`, `carte`, `grille`, `ligne_film` |
 | `cartes_membres.py` | 35 | Cartes membres (« Qui passe la séance ce soir ? », jumeaux ciné) et galerie d'avatars cliquable. | `carte_membre_html`, `carte_membre_cliquable`, `grille_avatars` |
 | `graphes.py` | 30 | Thème Plotly commun : lisible d'abord (marges automatiques, textes contrastés, grilles discrètes). | `theme` |
 | `jaquettes.py` | 32 | Bandes de jaquettes non cliquables, avec pastilles (🆕, ↑2, ✅…) : aperçus et tests de l'admin. | `jaquettes` |
 | `mise_en_page.py` | 44 | Éléments de mise en page : titre de section (avec sous-titre) et grande bannière d'accueil (DeLorean). | `section`, `banniere`, `colonnes`, `selon_ecran` |
 | `textes.py` | 57 | Petits morceaux de texte et de HTML des films : logo, année · genre · durée, note, origine, étoiles, résumé court. | `logo_html`, `meta_film`, `note_txt`, `origine_txt`, `etoiles`, `resume_court`, `balise_affiche` |
-| `theme.py` | 60 | Thème visuel « Vice ciné-club 88 MPH » : assemble le CSS de l'app à partir des fichiers de interface/style/. | `style`, `injecter_theme` |
+| `theme.py` | 64 | Thème visuel « Vice ciné-club 88 MPH » : assemble le CSS de l'app à partir des fichiers de interface/style/. | `style`, `injecter_theme` |
 | `time_circuits.py` | 59 | Time Circuits de la DeLorean (88 MPH › Convecteur) : trois rangées d'afficheurs DESTINATION / PRESENT / LAST TIME DEPARTED. | `moment`, `circuits_temps` |
 | `tuiles.py` | 28 | Tuiles de chiffres : tuile simple (Mon Rewind, carnet), carte KPI et tuile de score de l'admin. | `tuile`, `tuile_kpi`, `tuile_score` |
 
-### `recherche/` — Recherche prédictive (composant HTML/JS + index JSON). (2 fichiers, 95 lignes)
+### `recherche/` — Recherche prédictive (composant HTML/JS + index JSON). (2 fichiers, 99 lignes)
 
 | Fichier | Lignes | Rôle | Fonctions principales |
 |---|---:|---|---|
-| `__init__.py` | 45 | Recherche prédictive (titre, vignette, année) : petit composant HTML/JS sans dépendance. | `champ`, `premier` |
-| `index.py` | 50 | Index de la recherche prédictive : exporte une fois le catalogue (films triés par popularité + personnes) en JSON dans static/, pour que le navigateur filtre à chaque lettre sans relancer la page. | `fichier_index` |
+| `__init__.py` | 47 | Recherche prédictive (titre, vignette, année) : petit composant HTML/JS sans dépendance. | `champ`, `premier` |
+| `index.py` | 52 | Index de la recherche prédictive : exporte une fois le catalogue (films triés par popularité + personnes) en JSON dans static/, pour que le navigateur filtre à chaque lettre sans relancer la page. | `fichier_index` |
 
-### `vues/` — Une page de l'app par fichier. (8 fichiers, 1386 lignes)
+### `vues/` — Une page de l'app par fichier. (8 fichiers, 1390 lignes)
 
 | Fichier | Lignes | Rôle | Fonctions principales |
 |---|---:|---|---|
@@ -282,7 +282,7 @@ Tableau généré à partir des en-têtes des fichiers (toujours à jour avec le
 | `accueil.py` | 157 | Page « Pour toi » (accueil du membre) : bannière puis rubriques de recommandations en grilles de 4 (sélection perso, parce que tu as aimé, tendances, jumeau ciné, décennie, pépites, cinéma français, sagas). | `afficher` |
 | `auth.py` | 316 | Accueil public, connexion et inscription en 5 étapes (façon Spotify + Netflix). | `afficher`, `assistant` |
 | `explorer.py` | 121 | Explorer : recherche (titre, acteur, réalisateur), filtres et tri — dont « Pour toi ». | `afficher` |
-| `fiche.py` | 135 | Fiche film en pleine page (style V8) : affiche, réactions, infos, carnet de séance, « pourquoi », films proches. | `afficher` |
+| `fiche.py` | 139 | Fiche film en pleine page (style V8) : affiche, réactions, infos, carnet de séance, « pourquoi », films proches. | `afficher` |
 | `machine.py` | 224 | Machine à remonter le temps : « Tu as aimé… ? », destination année, convecteur temporel. | `afficher` |
 | `mes_films.py` | 161 | Mes films : carnet de séance, favoris, à voir, pas pour moi — lignes compactes, recherche, filtre et tri. | `afficher` |
 | `profil.py` | 266 | Profil : en-tête avec grand avatar, Mon Rewind, jumeaux ciné, badges, préférences, avatar, infos, RGPD. | `afficher` |
