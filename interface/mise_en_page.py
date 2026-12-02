@@ -11,9 +11,37 @@ from html import escape
 
 import streamlit as st
 
+from interface.logos_titres import DOSSIER_URL, LOGOS
 
-def section(titre: str, sous_titre: str = "") -> None:
-    """Titre de rubrique avec sous-titre facultatif."""
+
+def titre_fuite_html(titre: str, logo: str = "", sous_titre: str = "", niveau: int = 3, page: bool = False,
+                     avatar_html: str = "", classe: str = "") -> str:
+    """HTML d'un titre « Ligne de fuite » : logo (ou avatar) à gauche, titre en texte, filet orange → fuchsia, puis
+    sous-titre aligné sur le début du titre. Textes échappés ici ; logo = clé de interface/logos_titres.LOGOS."""
+    if avatar_html:
+        visuel = f'<span class="ft-tf-logo ft-tf-avatar">{avatar_html}</span>'
+    elif logo:
+        fichier, w, h = LOGOS[logo]
+        visuel = (f'<img class="ft-tf-logo" src="{DOSSIER_URL}{fichier}" alt="" width="{w}" height="{h}" '
+                  f'decoding="async">')
+    else:
+        visuel = ""
+    return (f'<div class="ft-tf {"ft-tf-page" if page else "ft-tf-rub"} {classe}">{visuel}<div class="ft-tf-corps">'
+            f'<div class="ft-tf-ligne"><h{niveau} class="ft-tf-t">{escape(titre)}</h{niveau}>'
+            f'<span class="ft-tf-fil" aria-hidden="true"></span></div>'
+            + (f'<p class="ft-tf-st">{escape(sous_titre)}</p>' if sous_titre else "") + "</div></div>")
+
+
+def titre_page(titre: str, logo: str, sous_titre: str = "") -> None:
+    """Titre de page (grand) : logo, titre, filet."""
+    st.html(titre_fuite_html(titre, logo, sous_titre, niveau=2, page=True))
+
+
+def section(titre: str, sous_titre: str = "", logo: str = "", avatar_html: str = "") -> None:
+    """Titre de rubrique avec sous-titre facultatif. Sans logo : rendu d'origine ; avec logo : style « Ligne de fuite »."""
+    if logo or avatar_html:
+        st.html(titre_fuite_html(titre, logo, sous_titre, avatar_html=avatar_html))
+        return
     st.html(f'<div class="ft-section"><h3>{escape(titre)}</h3>' + (f"<p>{escape(sous_titre)}</p>" if sous_titre else "") + "</div>")
 
 

@@ -19,6 +19,8 @@ from etat.actions import afficher_toasts  # noqa: E402
 from etat.cache import catalogue  # noqa: E402
 from etat.contexte import construire  # noqa: E402
 from etat.navigation import aller, deconnecter  # noqa: E402
+from interface.defilement import remonter_si_demande  # noqa: E402
+from interface.sons import installer as installer_sons  # noqa: E402
 from interface.textes import logo_html  # noqa: E402
 from interface.theme import injecter_theme, style  # noqa: E402
 from vues import accueil, admin, auth, explorer, fiche, mes_films, machine, profil  # noqa: E402
@@ -40,6 +42,7 @@ def etat_initial():
         ss.ua_mobile = any(m in agent for m in ("Mobi", "Android", "iPhone", "iPad"))
         ss.mobile = ss.ua_mobile  # bascule auto au premier chargement, modifiable ensuite
     ss.setdefault("page", "accueil")
+    ss.setdefault("son", True)  # son de démarrage et sons du cadran : actifs par défaut, après le premier clic
 
 
 def entete(ctx):
@@ -48,6 +51,7 @@ def entete(ctx):
     with st.container(key="entete", horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
         st.html(logo_html())
         with st.container(key="droite", horizontal=True, horizontal_alignment="right", vertical_alignment="center"):
+            st.toggle("Son", key="son", help="Son de démarrage et sons du cadran temporel (jouent après ton premier clic).")
             st.toggle("Mobile", key="mobile", help="Affichage mobile (sur ordinateur : aperçu dans un cadre de téléphone).")
             if ss.page != "admin":
                 st.button("Admin", icon=":material/lock:", key="btn_admin", on_click=aller, args=("admin",))
@@ -76,6 +80,8 @@ def main():
     """Point d'entrée : thème, catalogue, base (démo créée si vide), contexte, puis la page demandée."""
     etat_initial()
     ss = st.session_state
+    remonter_si_demande()
+    installer_sons(ss.son)
     injecter_theme(ss.mobile, cadre=ss.mobile and not ss.ua_mobile)
     cat = catalogue()
     if cat is None:

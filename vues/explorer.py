@@ -16,7 +16,7 @@ from config.libelles import TRIS_EXPLORER
 from donnees import journal
 from etat.navigation import ouvrir_fiche
 from interface.cartes import grille
-from interface.mise_en_page import colonnes, selon_ecran
+from interface.mise_en_page import colonnes, selon_ecran, titre_page
 from moteur.recommandation import pour_toi
 from outils.texte import nombre_fr
 
@@ -24,7 +24,7 @@ from outils.texte import nombre_fr
 def afficher(ctx):
     """Page Explorer : champ de recherche, filtres, tri, puis la grille paginée (« Charger N films de plus »)."""
     ss, cat = st.session_state, ctx.cat
-    st.markdown("## 🔎 Explorer le catalogue")
+    titre_page("Explorer le catalogue", "D")
     q = _recherche(ctx)
     genres, tri, annees, duree, note, fr, masquer = _filtres(ctx)
     masque = _masque(ctx, genres, annees, duree, note, fr, masquer)

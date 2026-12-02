@@ -16,9 +16,10 @@ from donnees.catalogue import Catalogue
 def _ressemblance_entre(cat: Catalogue, cand: np.ndarray, k: int) -> np.ndarray:
     """Ressemblance entre propositions (pour la diversité) : genre + résumé + saga."""
     meme_genre = (cat.genre_code[cand] == cat.genre_code[k]).astype(float)
-    resume = np.asarray((cat.tfidf[cand] @ cat.tfidf[k].T).todense()).ravel()
+    resume = cat.ressemblance([k], cand)[0]
     saga = (cat.saga[cand] == cat.saga[k]) & (cat.saga[k] != "")
-    return np.clip(0.5 * meme_genre + 1.5 * resume + 0.5 * saga, 0, 1)
+    # 1,5 × échelle : même force qu'en V10.5 (échelle = 1 en TF-IDF, rapport TF-IDF / vecteurs en V12)
+    return np.clip(0.5 * meme_genre + 1.5 * cat.echelle * resume + 0.5 * saga, 0, 1)
 
 
 def selectionner(cat: Catalogue, score: np.ndarray, p: dict, exclure=(), source=None, n=None, filtre=None,

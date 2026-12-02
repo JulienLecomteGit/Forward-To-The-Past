@@ -64,7 +64,7 @@ def _phrase_duree(cat, res, j, f):
 
 
 def _phrase_histoire(cat, res, j, f):
-    """📖 Mots communs des résumés, ou film aimé dont l'histoire est la plus proche."""
+    """📖 Mots-clés communs (V12 ; mots des résumés en repli TF-IDF), ou film aimé dont l'histoire est la plus proche."""
     if res.mode == "film":
         mots = cat.termes_communs(res.source, j)
         return "📖 Histoire proche" + (f" ({', '.join(mots)})" if mots else "")

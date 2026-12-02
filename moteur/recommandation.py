@@ -104,7 +104,8 @@ def pour_toi(cat: Catalogue, pr: Profil, p: dict, comm: Communaute | None = None
             "communaute": comp_comm, "qualite": cat.qualite, "popularite": (cat.pop - 0.5) * 2,
             "francais": cat.fr.astype(float)}
     poids = _poids_du_membre(p, pr, wd)
-    score = sum(poids[k] * comp[k] for k in COMPOSANTES) - 0.6 * poids["histoire"] * penalite
+    # 0,6 × échelle : même force qu'en V10.5 (échelle = 1 en TF-IDF, rapport TF-IDF / vecteurs en V12)
+    score = sum(poids[k] * comp[k] for k in COMPOSANTES) - 0.6 * cat.echelle * poids["histoire"] * penalite
     exclure = _films_a_exclure(pr, p, exclure_liste)
     choix = selectionner(cat, score, p, exclure=list(exclure), n=n, filtre=filtre, cible=cible)
     return Resultat(choix, score, comp, poids, "membre", contexte=ctx)
@@ -162,7 +163,7 @@ def _critere_histoire(cat: Catalogue, sig, w, neg, wn, ctx: dict) -> tuple:
     """Histoire : proche d'un film aimé (le plus récent pèse plus) et éloigné des films rejetés.
     Renvoie (critère, pénalité de ressemblance aux films rejetés)."""
     if len(sig):
-        S = (cat.tfidf[sig] @ cat.tfidf.T).toarray() * w[:, None]
+        S = cat.ressemblance(sig) * w[:, None]
         S[:, sig] = 0
         comp_histoire = ramener_entre_0_et_1(S.max(axis=0))
         ctx["graine_histoire"] = sig[S.argmax(axis=0)]
@@ -170,7 +171,7 @@ def _critere_histoire(cat: Catalogue, sig, w, neg, wn, ctx: dict) -> tuple:
         comp_histoire = np.zeros(cat.n)
     penalite = np.zeros(cat.n)
     if len(neg):
-        penalite = ((cat.tfidf[neg] @ cat.tfidf.T).toarray() * wn[:, None]).max(axis=0)
+        penalite = (cat.ressemblance(neg) * wn[:, None]).max(axis=0)
     return comp_histoire, penalite
 
 

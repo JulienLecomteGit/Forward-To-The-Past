@@ -75,7 +75,7 @@ def afficher(ctx):
     """Simulation : choix d'un membre et d'une action, puis sélection avant / après, sans rien enregistrer."""
     ss, cat = st.session_state, ctx.cat
     n_aff = selon_ecran(ctx.mobile, JAQUETTES_PAR_RANGEE_ADMIN)
-    section("🕹️ Le membre a-t-il vraiment la main ?", "simulation sans rien enregistrer : on rejoue sa sélection « Pour toi » après une action")
+    section("Le membre a-t-il vraiment la main ?", logo="AA", sous_titre="simulation sans rien enregistrer : on rejoue sa sélection « Pour toi » après une action")
     with st.container(key="adcarte_influence"):
         liste_membres = membres.liste_pour_selection()
         noms = {r["id"]: f"{r['pseudo']} ({r['prenom']})" for r in liste_membres}

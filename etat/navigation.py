@@ -14,12 +14,14 @@ def ouvrir_fiche(tconst: str, origine: str) -> None:
     if ss.get("page") != "fiche":
         ss["page_avant"] = ss.get("page", "accueil")
     ss["fiche"], ss["fiche_origine"], ss["page"] = tconst, origine, "fiche"
+    ss["_haut"] = True
 
 
 def aller(page: str) -> None:
     """Change de page et ferme la fiche ouverte."""
     st.session_state["page"] = page
     st.session_state.pop("fiche", None)
+    st.session_state["_haut"] = True
 
 
 def retour() -> None:
@@ -27,6 +29,7 @@ def retour() -> None:
     ss = st.session_state
     ss["page"] = ss.pop("page_avant", "accueil")
     ss.pop("fiche", None)
+    ss["_haut"] = True
 
 
 def deconnecter() -> None:

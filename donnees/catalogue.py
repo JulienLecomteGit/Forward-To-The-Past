@@ -1,6 +1,10 @@
-"""Catalogue de films : recherche du fichier CSV, contrôle et nettoyage des colonnes, index (genres, personnes, résumés TF-IDF) et recherche par titre ou par nom.
+"""Catalogue de films : recherche du fichier CSV, contrôle et nettoyage des colonnes, index (genres, personnes,
+ressemblance des synopsis) et recherche par titre ou par nom.
 
-Utilise     : config (catalogue), outils (calcul, texte)
+V12 : la ressemblance des synopsis vient des vecteurs Voyage-4-nano (data/vecteurs_voyage4nano.*) ; à défaut
+(fichiers absents ou non conformes), retour automatique au TF-IDF de la V10.5.
+
+Utilise     : config (catalogue), donnees (vecteurs), outils (calcul, texte)
 Utilisé par : demo (generation), etat (cache, contexte),
               moteur (communaute, evaluation, explications, profil_membre, recommandation, selection)
 """
@@ -11,15 +15,16 @@ import math
 import os
 import re
 import string
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from config.catalogue import CSV_NOM, DANS_PROJET, DOSSIER_PROJET, REQUIS
-from outils.calcul import rang_percentile
+from config.catalogue import CSV_NOM, DANS_PROJET, DOSSIER_PROJET, ECHELLE_TFIDF, REQUIS
+from donnees import vecteurs as vect
+from outils.calcul import echelle_ressemblance, rang_percentile
 from outils.texte import normaliser
 
 
@@ -53,8 +58,9 @@ class Catalogue:
     (années, durées, popularité, index des acteurs et réalisateurs, résumés vectorisés…).
     Un film est désigné par sa position j (0 à n − 1) ; `position[tconst]` donne j.
     """
-    def __init__(self, df: pd.DataFrame):
-        """Prépare toutes les colonnes et index à partir du tableau lu dans le CSV."""
+    def __init__(self, df: pd.DataFrame, vecteurs: np.ndarray | None = None, info: str = ""):
+        """Prépare toutes les colonnes et index à partir du tableau lu dans le CSV.
+        `vecteurs` (V12) : une ligne par film, dans l'ordre des tconst triés ; None → TF-IDF (V10.5)."""
         df = df.sort_values("tconst", kind="stable").reset_index(drop=True)
         self.df = df
         self.n = len(df)
@@ -87,11 +93,18 @@ class Catalogue:
         self.index_real, self.tailles_real = self._index(self.real)
         self.poids_acteur = {p: math.log((self.n + 1) / (len(ix) + 1)) / math.log((self.n + 1) / 2)
                              for p, ix in self.index_acteurs.items()}
-        # Résumés → TF-IDF (mots-clés pondérés), vecteurs normalisés : cosinus = produit scalaire.
-        self.vectoriseur = TfidfVectorizer(stop_words="english", min_df=2, max_df=0.35, sublinear_tf=True,
-                                           token_pattern=r"(?u)\b[a-zA-Z][a-zA-Z]{2,}\b")
-        self.tfidf = self.vectoriseur.fit_transform(df["resume"].fillna("")).tocsr().astype(np.float32)
-        self.vocab = self.vectoriseur.get_feature_names_out()
+        # Mots-clés TMDB (explication « Histoire proche (…) » en V12) : les plus rares parlent le plus.
+        self.mots_cles = list(df["mots_cles"])
+        self.frequence_mot = Counter(m for mots in self.mots_cles for m in set(mots))
+        # Ressemblance des synopsis : vecteurs Voyage-4-nano (V12) ou, à défaut, TF-IDF (V10.5).
+        self.vecteurs = vecteurs
+        if vecteurs is not None:
+            self.mode_histoire, self.info_histoire = "voyage", info
+            # Rapport d'échelle TF-IDF / vecteurs : garde à la diversité et aux rejets la même force qu'en V10.5
+            self.echelle = ECHELLE_TFIDF / max(echelle_ressemblance(self.ressemblance, self.n), 1e-6)
+        else:
+            self.mode_histoire, self.info_histoire, self.echelle = "tfidf", info or "TF-IDF (V10.5)", 1.0
+            self._preparer_tfidf(df)
         # Recherche : titres FR / originaux + noms des personnes
         self.alias = [{normaliser(t) for t in (a, b) if normaliser(t)} for a, b in zip(df["titre"], df["original"])]
         self.index_titres = defaultdict(set)
@@ -104,6 +117,13 @@ class Catalogue:
                 if p in self.noms:
                     self.index_personnes[normaliser(self.noms[p])].add(i)
         self.par_popularite = np.argsort(-self.votes, kind="stable")
+
+    def _preparer_tfidf(self, df: pd.DataFrame) -> None:
+        """Résumés → TF-IDF (mots-clés pondérés), vecteurs normalisés : cosinus = produit scalaire (V10.5)."""
+        self.vectoriseur = TfidfVectorizer(stop_words="english", min_df=2, max_df=0.35, sublinear_tf=True,
+                                           token_pattern=r"(?u)\b[a-zA-Z][a-zA-Z]{2,}\b")
+        self.tfidf = self.vectoriseur.fit_transform(df["resume"].fillna("")).tocsr().astype(np.float32)
+        self.vocab = self.vectoriseur.get_feature_names_out()
 
     def _index(self, roles):
         """Index personne → positions de ses films, et nombre de personnes par film."""
@@ -141,12 +161,27 @@ class Catalogue:
             res += sorted(groupe, key=lambda i: rang[i])
         return res[:limite] if limite else res
 
+    def ressemblance(self, lignes, colonnes=None) -> np.ndarray:
+        """Tableau (lignes × colonnes) des ressemblances de synopsis entre 0 et 1 ; colonnes = tous les films par
+        défaut. Vecteurs : cosinus recentré, négatifs ramenés à 0. TF-IDF : cosinus (déjà ≥ 0)."""
+        lignes = np.atleast_1d(np.asarray(lignes, dtype=int))
+        if self.vecteurs is not None:
+            autres = self.vecteurs if colonnes is None else self.vecteurs[np.asarray(colonnes, dtype=int)]
+            return np.clip(self.vecteurs[lignes] @ autres.T, 0.0, 1.0)
+        autres = self.tfidf if colonnes is None else self.tfidf[np.asarray(colonnes, dtype=int)]
+        return (self.tfidf[lignes] @ autres.T).toarray()
+
     def sim_resume(self, i: int) -> np.ndarray:
         """Ressemblance (0 à 1) entre le résumé du film i et celui de chaque film."""
-        return np.asarray((self.tfidf @ self.tfidf[i].T).todense()).ravel()
+        return self.ressemblance([i])[0]
 
     def termes_communs(self, i: int, j: int, k: int = 2) -> list[str]:
-        """Les k mots les plus marquants communs aux résumés des films i et j."""
+        """Les k mots qui illustrent la ressemblance des films i et j : mots-clés TMDB communs les plus rares (V12),
+        ou mots les plus marquants communs aux résumés (TF-IDF, V10.5)."""
+        if self.vecteurs is not None:
+            source = set(self.mots_cles[i])
+            communs = [m for m in dict.fromkeys(self.mots_cles[j]) if m in source]
+            return sorted(communs, key=lambda m: (self.frequence_mot[m], m))[:k]
         prod = self.tfidf[i].multiply(self.tfidf[j]).tocoo()
         if prod.nnz == 0:
             return []
@@ -154,8 +189,9 @@ class Catalogue:
         return [str(self.vocab[prod.col[o]]) for o in ordre]
 
 
-def lire_catalogue(contenu: bytes) -> Catalogue:
-    """Lit et contrôle le CSV (colonnes, clés IMDb) puis construit le Catalogue."""
+def lire_catalogue(contenu: bytes, dossier_vecteurs: Path | None = None) -> Catalogue:
+    """Lit et contrôle le CSV (colonnes, clés IMDb), charge les vecteurs des synopsis (data/ par défaut) puis
+    construit le Catalogue. Vecteurs absents ou non conformes → TF-IDF, motif dans `info_histoire`."""
     df = pd.read_csv(io.BytesIO(contenu), encoding="utf-8-sig", dtype={"tconst": str}, keep_default_na=True)
     absentes = set(REQUIS) - set(df.columns)
     if absentes:
@@ -167,7 +203,8 @@ def lire_catalogue(contenu: bytes) -> Catalogue:
     genre = df["genre_source"].fillna("").str.strip().replace({"Aventure - action": "Aventure - Action"})
     ids_valides = lambda s: tuple(dict.fromkeys(p for p in _liste(s) if re.fullmatch(r"nm[0-9]{7,}", p)))  # noqa: E731
     # Synopsis affiché : français (overview_fr, colonne facultative) sinon version originale (overview).
-    # Le moteur garde « resume » (overview, anglais) : TF-IDF et critère « histoire » inchangés.
+    # « resume » (overview, anglais) ne sert plus qu'au TF-IDF de secours ; en V12 le critère « histoire » utilise
+    # les vecteurs (synopsis FR + synopsis source + mots-clés), calculés hors de l'app.
     resume = df["overview"].fillna("").astype(str)
     vide = pd.Series([""] * len(df), index=df.index)
     resume_fr = df.get("overview_fr", vide).fillna("").astype(str).str.strip()
@@ -196,5 +233,9 @@ def lire_catalogue(contenu: bytes) -> Catalogue:
         "acteurs_noms": df["acteurs_principaux"].map(_liste),
         "real_ids": df["realisateurs_nconst"].map(ids_valides),
         "real_noms": df["realisateurs"].map(_liste),
+        "mots_cles": df["mots_cles"].map(_liste),
     })
-    return Catalogue(sortie)
+    tconst_tries = sorted(sortie["tconst"])  # ordre des films dans Catalogue (tri par tconst, uniques)
+    args = (tconst_tries, vect.empreinte(contenu)) + ((dossier_vecteurs,) if dossier_vecteurs else ())
+    matrice, info = vect.charger(*args)
+    return Catalogue(sortie, matrice, info if matrice is not None else f"TF-IDF (V10.5) — vecteurs ignorés : {info}")

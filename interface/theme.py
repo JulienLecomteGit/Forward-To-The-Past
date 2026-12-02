@@ -36,6 +36,8 @@ ZONES = [  # ordre d'application des styles (ordinateur et mobile)
     "14_destination_annee.css",        # 88 MPH › Destination année : cartes d'années
     "15_onglets_et_boutons_80s.css",   # onglets et boutons biseautés « coucher de soleil »
     "16_divers.css",                   # étapes de l'inscription, coche, panneau LED, ligne de séance, étoiles
+    "17_titres_fuite.css",             # titres « Ligne de fuite » : logo, titre Kanit, filet orange → fuchsia, sous-titre
+    "18_animations_et_cadran.css",     # animations (titres, cartes, réactions, fondu) et pont caché du cadran temporel
 ]
 
 

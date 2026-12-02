@@ -17,7 +17,7 @@ from config.libelles import ONGLETS_MES_FILMS, TOUS_GENRES, TOUS_LIEUX, TRIS_CAR
 from etat.actions import basculer, retirer_seance
 from etat.navigation import ouvrir_fiche
 from interface.cartes import ligne_film
-from interface.mise_en_page import colonnes
+from interface.mise_en_page import colonnes, titre_page
 from interface.textes import etoiles, note_txt
 from interface.tuiles import tuile
 from outils.texte import date_fr, format_entrees, normaliser
@@ -26,7 +26,7 @@ from outils.texte import date_fr, format_entrees, normaliser
 def afficher(ctx):
     """Page Mes films : carnet de séance puis un onglet par liste (favoris, à voir, pas pour moi)."""
     inter, seances = ctx.inter, ctx.seances
-    st.markdown("## 🎟️ Mes films")
+    titre_page("Mes films", "C")
     tabs = st.tabs([f"🎟️ Carnet de séance ({len(seances)})"] + [f"{lib} ({len(inter[t])})" for t, (lib, _, _) in ONGLETS_MES_FILMS.items()])
     with tabs[0]:
         _carnet(ctx)

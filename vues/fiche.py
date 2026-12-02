@@ -20,7 +20,7 @@ from donnees import journal
 from etat.actions import enregistrer_seance, retirer_seance
 from etat.navigation import retour
 from interface.cartes import grille, reactions
-from interface.mise_en_page import colonnes, section
+from interface.mise_en_page import colonnes, section, titre_fuite_html
 from interface.textes import balise_affiche, etoiles, note_txt, origine_txt
 from medias.affiches import url_affiche
 from moteur.recommandation import pour_toi, similaires
@@ -59,14 +59,14 @@ def afficher(ctx):
     _pourquoi(ctx, j)
 
     st.divider()
-    section(f"⚡ Films similaires à {f['titre']}", "selon le moteur de recommandation")
+    section(f"Films similaires à {f['titre']}", "selon le moteur de recommandation", logo="E")
     sim = similaires(cat, j, ctx.p, ctx.comm, n=4)
     grille(cat, sim.indices, f"sim_{tconst}", "reco_fiche", inter=inter, res=sim, seances=ctx.seances)
 
 
 def _infos(f, tconst):
     """Titre, ligne d'infos (année, genre, durée, note, entrées, origine), saga, équipe, synopsis et liens."""
-    st.html(f'<h1 class="ff-titre">🎬 {escape(f["titre"])}</h1>'
+    st.html(titre_fuite_html(f["titre"], "Z", niveau=1, page=True)
             + (f'<p class="ft-petit" style="margin:.3rem 0 0">Titre original : <i>{escape(f["original"])}</i></p>'
                if f["original"] and f["original"] != f["titre"] else ""))
     votes = nombre_fr(int(f['votes']))

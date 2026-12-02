@@ -18,14 +18,14 @@ import streamlit as st
 import recherche
 from config.affichage import ANNEE_DE_DEPART, COULEURS_CRITERES, DERNIER_DEPART_DU_FILM, TIRAGE_CONVECTEUR
 from config.catalogue import ANNEE_MAX, ANNEE_MIN
-from config.libelles import HUMEURS, SAUTS_DANS_LE_TEMPS
+from config.libelles import HUMEURS
 from config.reglages_moteur import COMPOSANTES, LIBELLES
 from etat.actions import annoncer
 from etat.navigation import ouvrir_fiche
 from interface.cartes import grille
-from interface.cartes_membres import carte_membre_cliquable
+from interface import cadran
 from interface.graphes import CONFIG, theme
-from interface.mise_en_page import section
+from interface.mise_en_page import section, titre_page
 from interface.textes import balise_affiche, meta_film, note_txt
 from interface.theme import style
 from interface.time_circuits import circuits_temps, moment
@@ -37,7 +37,7 @@ from outils.texte import annee_entre_parentheses, format_entrees
 
 def afficher(ctx):
     """Page 88 MPH : 3 onglets (Tu as aimé… ?, Destination année, Convecteur temporel)."""
-    st.markdown("## ⚡ La machine à remonter le temps")
+    titre_page("La machine à remonter le temps", "A")
     t1, t2, t3 = st.tabs(["🔁 Tu as aimé… ?", "🕰️ Destination année", "⚡ Convecteur temporel"])
     with t1:
         _tu_as_aime(ctx)
@@ -104,32 +104,31 @@ def _sauter(annee):
 
 
 
-def _sauter_hasard():
-    """Saut vers une année tirée au hasard dans le catalogue."""
-    _sauter(random.randint(ANNEE_MIN, ANNEE_MAX))
+def _arrivee():
+    """Le cadran temporel a validé une année : saute à cette année (si elle est dans le catalogue)."""
+    annee = st.session_state.get("dest_saisie", "").split("|")[0]
+    if annee.isdigit() and ANNEE_MIN <= int(annee) <= ANNEE_MAX:
+        _sauter(int(annee))
 
 
 def _destination(ctx):
     """Onglet « Destination année » : choix de l'année, films du membre et box-office de l'époque."""
     cat, ss = ctx.cat, st.session_state
     ss.setdefault("mc_annee", ANNEE_DE_DEPART)
-    st.caption("Choisis une année : le moteur sélectionne tes films de cette année-là et le box-office France de l'époque.")
-    with st.container(key="gmembres_annees", horizontal=True):
-        for a, film in SAUTS_DANS_LE_TEMPS.items():
-            carte_membre_cliquable(f"saut_{a}", f'<div class="fd-carte{" actif" if ss.mc_annee == a else ""}"><div class="fd-annee">{a}</div>'
-                                      f'<div class="fd-film">{film}</div></div>', f"Aller en {a}", _sauter, (a,))
-        carte_membre_cliquable("saut_alea", '<div class="fd-carte hasard"><div class="fd-annee">🎲</div><div class="fd-film">Au hasard</div></div>',
-                                  "Saut aléatoire", _sauter_hasard, ())
-    st.slider("Ou règle l'année de destination", ANNEE_MIN, ANNEE_MAX, key="mc_annee")
+    st.caption("Tape une année sur le cadran puis clique sur VALIDER : le moteur sélectionne tes films de cette année-là "
+               "et le box-office France de l'époque.")
+    cadran.afficher(ANNEE_MIN, ANNEE_MAX)
+    with st.container(key="dest_pont"):  # champ caché : le cadran y dépose l'année validée (« année|horodatage »)
+        st.text_input("Année validée sur le cadran", key="dest_saisie", on_change=_arrivee, label_visibility="collapsed")
     y = ss.mc_annee
     filtre = cat.annee == y
     n = 4
     res = pour_toi(cat, ctx.profil, dict(ctx.p, masquer_vus=False), ctx.comm, n=2 * n, filtre=filtre)
-    section(f"🎯 Tes films de {y}", "choisis selon ton profil")
+    section(f"Tes films de {y}", "choisis selon ton profil", logo="C")
     grille(cat, res.indices, f"annee{y}", "reco_machine", inter=ctx.inter, res=res)
     top = np.where(filtre)[0]
     top = top[np.argsort(-cat.entrees[top])][:n]
-    section(f"🎟️ Ce que la France allait voir en {y}", "box-office France de l'année")
+    section(f"Ce que la France allait voir en {y}", "box-office France de l'année", logo="K")
     grille(cat, top.tolist(), f"box{y}", "reco_machine", inter=ctx.inter)
 
 
@@ -193,6 +192,26 @@ def _panneau_convecteur(circuits: dict, anim: bool, n: int, film: dict) -> str:
             f'<div class="cv-lignes"></div><div class="cv-flash"></div><div class="cv-feu"><i></i><i></i></div></div>')
 
 
+def _panneau_attente(precedent: dict) -> str:
+    """Convecteur au repos (avant tout lancement) : même bloc, sans film. Destination vide, heure présente, dernier départ."""
+    vide = {"m": "   ", "j": "  ", "a": "    ", "pm": False, "h": "  ", "n": "  "}
+    now = datetime.now()
+    present = moment(now.year, now.month, now.day, now.hour, now.minute)
+    led = circuits_temps([
+        {"couleur": "r", "plaque": "DESTINATION TIME", "apres": vide},
+        {"couleur": "v", "plaque": "PRESENT TIME", "apres": present},
+        {"couleur": "a", "plaque": "LAST TIME DEPARTED", "apres": precedent},
+    ])
+    billet = ('<div class="cv-billet"><div class="cv-affiche"><div class="cv-mystere"><span>?</span></div></div>'
+              '<div class="cv-pile"><div class="cv-attente"><div class="cv-sur">DESTINATION INCONNUE</div>'
+              '<div class="cv-titre">???</div><div class="cv-sous">Choisis une humeur, puis lance le convecteur.</div></div></div></div>')
+    haut = ('<div class="cv-haut"><div class="cv-vitesse"><span class="cv-mph"></span><small>MPH</small></div>'
+            '<div class="cv-jauge"><i></i><span style="left:0">0</span><span style="left:50%">44</span><span style="left:100%">88</span></div>'
+            '<div class="cv-giga">⚡ 1,21 GIGOWATTS</div></div>')
+    return (f'<div class="cv attente">{haut}<div class="cv-bas"><div class="cv-flux">{_flux_html()}</div>{led}{billet}</div>'
+            f'<div class="cv-lignes"></div><div class="cv-flash"></div><div class="cv-feu"><i></i><i></i></div></div>')
+
+
 def _convecteur(ctx):
     """Onglet « Convecteur temporel » : humeur, bouton de lancement, panneau et fiche du film tiré."""
     ss, cat = st.session_state, ctx.cat
@@ -203,6 +222,8 @@ def _convecteur(ctx):
     st.button("Lancer le convecteur temporel", icon=":material/bolt:", type="primary", on_click=_lancer, args=(ctx, genres),
               width="stretch")
     if ss.get("roue") is None or not ss.get("cv_circuits"):
+        with st.container(key="cv_zone"):  # au repos : tout le bloc est affiché, sans film
+            st.html(_panneau_attente((ss.get("cv_circuits") or {}).get("depart") or moment(*DERNIER_DEPART_DU_FILM)))
         return
     j = ss.roue
     anim = ss.pop("cv_anim", False)

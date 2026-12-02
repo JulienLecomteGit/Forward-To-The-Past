@@ -56,7 +56,8 @@ def _entrer_demo(uid):
 
 def _qui_regarde(ctx):
     """« Qui passe la séance ce soir ? » : avatars cliquables des comptes de démo."""
-    section("🎬 Qui passe la séance ce soir ?", "Comptes de démonstration : clique sur un avatar pour entrer directement.")
+    section("Qui passe la séance ce soir ?", "Comptes de démonstration : clique sur un avatar pour entrer directement.",
+            logo="Z")
     demos = membres.membres_demo()
     if not demos:
         st.caption("Aucun compte de démonstration dans la base.")
@@ -71,7 +72,7 @@ def _qui_regarde(ctx):
 def _connexion(ctx):
     """Formulaire de connexion, avec blocage temporaire après trop d'essais."""
     ss = st.session_state
-    section("🔐 Ton compte", "Connexion par e-mail et mot de passe.")
+    section("Ton compte", "Connexion par e-mail et mot de passe.", logo="U")
     with st.container(key="panneau_connexion", border=True):
         bloque = ss.get("login_bloque_jusqu", 0) - time.time()
         with st.form("connexion", border=False):
