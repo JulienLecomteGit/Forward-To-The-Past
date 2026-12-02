@@ -33,6 +33,10 @@ def afficher(ctx):
     ss = st.session_state
     cat = ctx.cat
     section("🧪 Le moteur est-il bon ?", "on le teste comme en data science : sur des films que le moteur n'a pas le droit de voir")
+    if cat.mode_histoire == "voyage":  # V12 : quel calcul sert au critère « Histoire »
+        st.caption(f"📖 Critère « Histoire » : {cat.info_histoire} · échelle TF-IDF/vecteurs {cat.echelle:.3f}")
+    else:
+        st.warning(f"📖 Critère « Histoire » : {cat.info_histoire}", icon=":material/warning:")
     with st.container(key="qetapes", horizontal=True):
         for num, titre, texte in (("ÉTAPE 1", "🙈 On cache", "20 % des films aimés de chaque membre testé sont retirés de son profil."),
                                   ("ÉTAPE 2", "🤖 On recommande", "Le moteur calcule sa sélection sans connaître ces films cachés."),

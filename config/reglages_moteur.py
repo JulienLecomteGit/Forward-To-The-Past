@@ -19,7 +19,7 @@ REGLAGES = [
     ("epoque", "📅 Même époque", "Favorise les films sortis à peu près à la même période.", 0, 10, .5, "Ressemblance"),
     ("tolerance", "↔️ Écart d'années toléré", "Au-delà de cet écart, deux films ne sont plus « de la même époque ».", 2, 40, 1, "Ressemblance"),
     ("duree", "⏳ Durée similaire", "Un film de 1 h 30 appelle un film de 1 h 30.", 0, 10, .5, "Ressemblance"),
-    ("histoire", "📖 Histoire qui se ressemble", "Compare les mots-clés des résumés (voyage dans le temps, braquage…).", 0, 10, .5, "Ressemblance"),
+    ("histoire", "📖 Histoire qui se ressemble", "Compare le sens des synopsis français et originaux (voyage dans le temps, braquage…), même avec des mots différents.", 0, 10, .5, "Ressemblance"),
     ("casting", "🌟 Acteurs en commun", "Retrouver ses acteurs préférés. Les stars omniprésentes comptent un peu moins.", 0, 10, .5, "Équipe du film"),
     ("realisation", "🎬 Même réalisateur", "Un réalisateur aimé = ses autres films remontent.", 0, 10, .5, "Équipe du film"),
     ("communaute", "👥 Goûts des membres", "« Ceux qui ont aimé ça ont aussi aimé… » (comme Spotify ou Netflix).", 0, 10, .5, "Communauté"),

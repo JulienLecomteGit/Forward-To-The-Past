@@ -65,11 +65,11 @@ def _bienvenue(ctx) -> str:
 def _selection_perso(ctx, perso, selection, genres):
     """🔥 Sélection personnelle + bouton « Autre sélection » (décale la sélection de 2 rangées)."""
     m = ctx.membre
+    section(f"Sélection 88 MPH — pour {m['prenom']}",  # le titre occupe toute la largeur : le filet va jusqu'au bout
+            f"Basée sur tes goûts ({genres}), {len(ctx.inter['like'])} favoris ❤️, {len(ctx.seances)} séances au carnet "
+            f"et {len(ctx.inter['dislike'])} film(s) 🤮 écartés.", logo="B")
     c1, c2 = colonnes(ctx.mobile, [4, 1], vertical_alignment="bottom")
     with c1:
-        section(f"🔥 Sélection 88 MPH — pour {m['prenom']}",
-                f"Basée sur tes goûts ({genres}), {len(ctx.inter['like'])} favoris ❤️, {len(ctx.seances)} séances au carnet "
-                f"et {len(ctx.inter['dislike'])} film(s) 🤮 écartés.")
         st.html(gouts_html(perso.contexte.get("gouts", []), "Ton flux en ce moment :"))
     with c2:
         st.button("Autre sélection", icon=":material/refresh:", on_click=_melanger, width="stretch")
@@ -82,7 +82,8 @@ def _parce_que_tu_as_aime(ctx, connus, n_ligne):
     if pr.aimes:
         dernier = pr.aimes[-1]
         sim = similaires(cat, dernier, p, ctx.comm, exclure=list(connus - {dernier}), n=n_ligne)
-        section(f"💿 Parce que tu as aimé {cat.df.titre[dernier]}{annee_entre_parentheses(cat.annee[dernier])}", "film → films proches")
+        section(f"Parce que tu as aimé {cat.df.titre[dernier]}{annee_entre_parentheses(cat.annee[dernier])}", "film → films proches",
+                logo="E")
         grille(cat, sim.indices, "parceque", "reco_accueil", inter=ctx.inter, res=sim)
 
 
@@ -94,7 +95,7 @@ def _tendances(ctx, connus, n_ligne):
         tend[list(connus)] = 0
     ordre = [int(k) for k in np.argsort(-tend)[:n_ligne] if tend[k] > 0]
     if ordre:
-        section("📈 Tendances chez les membres", "les films les plus aimés ces 30 derniers jours")
+        section("Tendances chez les membres", "les films les plus aimés ces 30 derniers jours", logo="F")
         grille(cat, ordre, "tendances", "reco_accueil", inter=ctx.inter)
 
 
@@ -109,9 +110,9 @@ def _jumeau(ctx, connus, n_ligne):
             communs = len(set(tous) & set(pr.aimes))
             leurs = [k for k in tous if k not in connus][:n_ligne]
             if leurs:
-                st.html(f'<div class="ft-section"><h3>{avatars.img(jumeau["avatar"], 34, rayon=9)} Les coups de cœur de '
-                        f'{escape(jumeau["pseudo"])}</h3><p>Ton jumeau ciné · {communs} film{"s" if communs > 1 else ""} '
-                        f'aimé{"s" if communs > 1 else ""} en commun</p></div>')
+                section(f'Les coups de cœur de {jumeau["pseudo"]}',
+                        f'Ton jumeau ciné · {communs} film{"s" if communs > 1 else ""} aimé{"s" if communs > 1 else ""} en commun',
+                        avatar_html=avatars.img(jumeau["avatar"], 44, rayon=11))
                 grille(cat, leurs, "jumeau", "reco_accueil", inter=ctx.inter)
 
 
@@ -124,7 +125,7 @@ def _tes_annees(ctx, n_ligne):
     if decs:
         d = decs[len(pr.aimes) % len(decs)]
         res_d = pour_toi(cat, pr, p, ctx.comm, n=n_ligne, filtre=cat.decennie == d)
-        section(f"📼 Tes années {DECENNIE_LIB.get(d, d)}", "le meilleur de ta décennie préférée")
+        section(f"Tes années {DECENNIE_LIB.get(d, d)}", "le meilleur de ta décennie préférée", logo="G")
         grille(cat, res_d.indices, f"dec{d}", "reco_accueil", inter=ctx.inter, res=res_d)
 
 
@@ -133,7 +134,7 @@ def _pepites(ctx, n_ligne):
     cat, pr, p = ctx.cat, ctx.profil, ctx.p
     pep = pour_toi(cat, pr, dict(p, popularite=-5.0, qualite=max(p["qualite"], 4.0)), ctx.comm, n=n_ligne,
                    filtre=(cat.qualite > 0.7) & (cat.pop < 0.45))
-    section("💎 Pépites méconnues pour toi", "très bien notées, peu vues en salles")
+    section("Pépites méconnues pour toi", "très bien notées, peu vues en salles", logo="H")
     grille(cat, pep.indices, "pepites", "reco_accueil", inter=ctx.inter, res=pep)
 
 
@@ -142,7 +143,7 @@ def _cinema_francais(ctx, n_ligne):
     cat, pr, p = ctx.cat, ctx.profil, ctx.p
     if ctx.prefs.get("origine") != "international":
         fr = pour_toi(cat, pr, dict(p, francais=5.0), ctx.comm, n=n_ligne, filtre=cat.fr)
-        section("🇫🇷 Le meilleur du cinéma français", "coup de projecteur CNC")
+        section("Le meilleur du cinéma français", "coup de projecteur CNC", logo="I")
         grille(cat, fr.indices, "francais", "reco_accueil", inter=ctx.inter, res=fr)
 
 
@@ -152,6 +153,6 @@ def _sagas(ctx, connus, n_ligne):
     sagas = list(dict.fromkeys(cat.saga[k] for k in pr.aimes if cat.saga[k]))
     suite = [int(k) for s in sagas for k in np.where(cat.saga == s)[0] if k not in connus]
     if suite:
-        section("🔗 Sagas à compléter", "d'autres volets des sagas que tu aimes")
+        section("Sagas à compléter", "d'autres volets des sagas que tu aimes", logo="J")
         grille(cat, sorted(suite, key=lambda k: (cat.saga[k], cat.annee[k]))[:n_ligne], "sagas", "reco_accueil",
                inter=ctx.inter)

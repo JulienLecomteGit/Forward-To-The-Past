@@ -28,6 +28,7 @@
 .fp-entete{flex-direction:column;text-align:center}.fp-entete img{width:140px;height:140px}
 .stButton button,.stFormSubmitButton button{min-height:2.75rem}
 .ft-section h3{font-size:1.08rem}
+.ft-tf{gap:.6rem;--tf-h:30px;--tf-fs:1.5rem}.ft-tf-page{--tf-h:40px;--tf-fs:1.95rem}.ft-tf-ligne{column-gap:.6rem}.ft-tf-fil{height:1px}.ft-tf-st{font-size:.92rem}
 .fj-bande{--fj-col:4;gap:8px}
 .stTabs [data-baseweb="tab-list"]{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
 :is(.st-key-pf_genres,.st-key-i_genres) [data-baseweb="button-group"]{grid-template-columns:repeat(2,minmax(0,1fr))}

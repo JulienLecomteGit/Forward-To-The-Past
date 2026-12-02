@@ -38,7 +38,7 @@ def afficher(ctx):
     _rewind(ctx, aimes)
     _jumeaux(ctx, aimes)
 
-    section("🏅 Badges", "débloque-les en explorant le catalogue")
+    section("Badges", "débloque-les en explorant le catalogue", logo="R")
     st.html(_badges_html(badges(ctx)))
 
     st.write("")
@@ -70,7 +70,7 @@ def _entete(ctx):
 def _rewind(ctx, aimes):
     """🎞️ Mon Rewind : 6 tuiles tirées des films aimés (genre, décennie, réalisateur, acteur, heures, note)."""
     cat = ctx.cat
-    section("🎞️ Mon Rewind", "ton année ciné en un coup d'œil")
+    section("Mon Rewind", "ton année ciné en un coup d'œil", logo="G")
     if len(aimes):
         g = Counter(cat.df.genre.to_numpy()[aimes]).most_common(1)[0]
         d = Counter(cat.decennie[aimes]).most_common(1)[0]
@@ -96,7 +96,7 @@ def _jumeaux(ctx, aimes):
     cat, pr = ctx.cat, ctx.profil
     _, voisins = ctx.comm.membre(pr.aimes, exclure_uid=ctx.uid, k=4)
     if voisins:
-        section("👯 Tes jumeaux ciné", "les membres dont les goûts ressemblent le plus aux tiens")
+        section("Tes jumeaux ciné", "les membres dont les goûts ressemblent le plus aux tiens", logo="Q")
         mes = {cat.df.tconst[j] for j in aimes}
         with st.container(key="gmembres_jumeaux", horizontal=True):
             for vid, _ in voisins:

@@ -1,6 +1,6 @@
 """Chargements mis en mémoire (cache Streamlit) : catalogue de films, communauté des membres, réglages du moteur.
 
-Utilise     : config (catalogue, chemins, reglages_moteur), donnees (catalogue, interactions, reglages),
+Utilise     : config (catalogue, chemins, reglages_moteur), donnees (catalogue, interactions, reglages, vecteurs),
               moteur (communaute)
 Utilisé par : app, etat (contexte), vues/admin (onglet_qualite, onglet_reglages)
 """
@@ -15,12 +15,13 @@ from config.chemins import RACINE
 from config.reglages_moteur import PARAMS_DEFAUT
 from donnees import interactions, reglages
 from donnees.catalogue import Catalogue, chemin_csv, lire_catalogue
+from donnees.vecteurs import cle_cache
 from moteur.communaute import Communaute
 
 
 @st.cache_resource(max_entries=2, show_spinner="Allumage du moteur… 88 % … 100 % ⚡")
 def _catalogue(empreinte: str, _contenu: bytes) -> Catalogue:
-    """Version mise en cache : relue seulement si l'empreinte du fichier CSV change."""
+    """Version mise en cache : relue seulement si l'empreinte du CSV ou du manifeste des vecteurs change."""
     return lire_catalogue(_contenu)
 
 
@@ -42,7 +43,7 @@ def catalogue() -> Catalogue | None:
     else:
         contenu = source.read_bytes()
     try:
-        return _catalogue(hashlib.sha256(contenu).hexdigest(), contenu)
+        return _catalogue(hashlib.sha256(contenu).hexdigest() + cle_cache(), contenu)
     except (OSError, UnicodeError, ValueError) as e:
         st.error(f"Impossible d'ouvrir le catalogue : {e}")
         return None

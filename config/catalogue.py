@@ -13,7 +13,24 @@ DANS_PROJET = Path("Données", "Finalisées", "catalogue_Final_enrichi", CSV_NOM
 REQUIS = ("tconst", "titre_affiche", "originalTitle", "startYear", "runtimeMinutes", "genre_source",
           "original_language", "origine_production", "film_francais", "entrees_france", "saga",
           "averageRating", "numVotes", "overview", "poster_path", "acteurs_principaux", "acteurs_nconst",
-          "realisateurs", "realisateurs_nconst")
+          "realisateurs", "realisateurs_nconst", "mots_cles")
+
+# V12 — Vecteurs des synopsis (modèle Voyage-4-nano), calculés HORS de l'app et rangés dans data/.
+# L'app ne charge jamais le modèle : elle lit une matrice films × 2048 et fait des produits scalaires.
+# Si les fichiers manquent ou ne correspondent pas au catalogue, l'app repasse sur le TF-IDF de la V10.5.
+VECTEURS_NOM = "vecteurs_voyage4nano.npz"      # tconst + matrice float16 (films × dimension)
+MANIFESTE_NOM = "vecteurs_voyage4nano.json"    # carte d'identité : modèle, révision, texte, empreintes
+VECTEURS_ATTENDUS = {                          # valeurs exigées dans le manifeste
+    "modele": "voyageai/voyage-4-nano",
+    "revision": "587d8d6dcaec029a9779c2098d6af020e4a07c01",
+    "texte": "bilingue_mots_cles",             # synopsis FR + synopsis source + mots-clés TMDB
+    "dimension": 2048,
+}
+# Échelle de référence du TF-IDF V10.5 sur Catalogue_CNC_VF.csv (SHA 27d81337…) : 99e centile des ressemblances
+# entre un film et ses 200 plus proches voisins (300 films, graine 2026 ; outils.calcul.echelle_ressemblance).
+# Mesurée le 01/12/2026 sur le code V10.5. Le rapport avec la même mesure sur les vecteurs, calculée au
+# chargement, garde à la diversité (MMR) et à la pénalité des rejets la même force qu'en V10.5.
+ECHELLE_TFIDF = 0.1660
 
 # Langues originales et origines de production : codes du CSV → libellés affichés sur la fiche film
 LANGUES = {"en": "Anglais", "fr": "Français", "it": "Italien", "de": "Allemand", "es": "Espagnol", "ja": "Japonais",

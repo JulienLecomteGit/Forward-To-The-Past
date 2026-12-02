@@ -1,0 +1,32 @@
+{
+  "modele": "voyageai/voyage-4-nano",
+  "revision": "587d8d6dcaec029a9779c2098d6af020e4a07c01",
+  "texte": "bilingue_mots_cles",
+  "consigne": "Represent the document for retrieval: ",
+  "dimension": 2048,
+  "nb_films": 7356,
+  "sha256_catalogue": "27d81337e926003f504b63b87a579685c059a7f91282cc3071ff6876d0a2555f",
+  "catalogue": "Catalogue_CNC_VF.csv",
+  "sha256_corpus": "17ff08f9d5ef29c015fbf47e7f5b70949a848e427b915a2084010022486213f2",
+  "appareil": "cuda",
+  "duree_s": 399.798,
+  "date_utc": "2026-12-01T15:15:41.535236+00:00",
+  "versions": {
+    "python": "3.13.16",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.1",
+    "sentence_transformers": "5.7.0",
+    "huggingface_hub": "2.5.0"
+  },
+  "version_banc": "1.0.0",
+  "tokenisation": {
+    "max_tokens": 547,
+    "p95_tokens": 374.25,
+    "limite_tokens": 32768,
+    "nb_tronques": 0
+  },
+  "reduction": "2048 dimensions natives",
+  "sha256_vecteurs": "cfd64b829da93a4b374ea781599a5ee67813b6f7968c2f2bb0bfcb88ef2e3645"
+}
