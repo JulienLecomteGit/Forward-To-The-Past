@@ -1,6 +1,6 @@
 # Forward To The Past — comprendre et modifier le code
 
-> Pour lancer l'app et découvrir ses écrans : `README.md`.
+> Version documentée : **V12.1** (02/12/2026). Pour lancer l'app et découvrir ses écrans : `README.md`.
 > Ce document explique **comment le code est rangé**, **où modifier quoi**, et **comment vérifier** qu'une modification n'a rien cassé.
 > Schéma d'ensemble : section 3 ci-dessous. Limites connues : `README.md` (section « Historique des versions »).
 > **Apparence** (couleurs, polices, tailles, alignements, contours, arrondis, ombres…) : section 5 (« Je veux modifier… → fichier ») et dossier `interface/style/` (un fichier CSS par zone d'écran, liste dans `interface/theme.py`).

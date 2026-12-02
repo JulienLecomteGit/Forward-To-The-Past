@@ -203,7 +203,7 @@ Forward_To_The_Past/
 ├── composants/recherche/   # composant HTML/JS de la recherche prédictive
 ├── vues/                   # un fichier par écran : auth, accueil, explorer, machine, fiche, mes_films, profil
 │   └── admin/              # espace admin : un fichier par onglet (+ connexion, chargement, comparaison, simulation)
-├── data/                   # Catalogue_CNC_VF.csv + fttp.db
+├── data/                   # Catalogue_CNC_VF.csv + vecteurs_voyage4nano.npz / .json (critère « Histoire ») + fttp.db (créée au lancement)
 ├── static/                 # logo, bannière, avatars/ (+ mini/, avatars.json), 39 affiches locales, affiche_introuvable.png,
 │                           #   logos/ (27 pictogrammes des titres), sons/ (8 MP3 : thème, réactions, cadran), polices/
 ├── .streamlit/             # config.toml (thème, fichiers statiques) + secrets.toml.exemple
@@ -211,6 +211,7 @@ Forward_To_The_Past/
 ├── LISEZMOI_CODE.md        # comprendre et modifier le code : « je veux modifier… → fichier », glossaire, règles
 ├── controle_correspondance.json  # où se trouve chaque élément de la V9 (utilisé par le kit de contrôle)
 ├── controle_fttp/          # kit de contrôle de non-régression (voir controle_fttp/LISEZMOI.md)
+├── controle_v12/           # tests pytest de la V12 : vecteurs, repli TF-IDF, alignement (python -m pytest controle_v12 -q)
 └── requirements.txt        # librairies (Streamlit 1.50, pandas, scikit-learn, plotly, Pillow…)
 ```
 
@@ -299,8 +300,8 @@ Placer `vecteurs_voyage4nano.npz` et `.json` dans `data/` (sinon retour au TF-ID
 #### 6. Retour arrière
 Réextraire `Forward_To_The_Past_V12.zip` (V12 d'origine). Le moteur étant inchangé, les recommandations sont identiques.
 
-#### 7. Mise en ligne (seulement après accord)
-Branche `V12.1` sur GitHub, pull request, merge. Les 8 MP3 (`static/sons/`, ≈ 0,7 Mo) et les 27 logos (`static/logos/`) sont ajoutés au dépôt : vérifier les droits des sons avant de publier.
+#### 7. Mise en ligne
+**Publiée le 02/12/2026** : branche `V12.1`, pull request n°7 vers `main` (elle inclut la V12). Après la fusion : *Manage app* › ⋮ › **Reboot app** sur Streamlit Cloud. Les 8 MP3 (`static/sons/`, ≈ 0,7 Mo) et les 27 logos (`static/logos/`) sont dans le dépôt : **le dépôt étant public, les sons sont téléchargeables** (droits à vérifier).
 
 #### Corrigé en cours de route (V12.1)
 | Constat | Cause | Correction |
@@ -376,5 +377,5 @@ python -m streamlit run app.py
 #### 5. Retour arrière
 Supprimer les deux fichiers de `data/` → l'app recommande exactement comme la V10.5 (prouvé ci-dessus). Ou redéployer la V10.5 (commit `961bffc`).
 
-#### 6. Mise en ligne (seulement après ton accord)
-Branche `V12` sur GitHub avec les deux fichiers de vecteurs dans `data/` (30 Mo : sous la limite GitHub de 100 Mo), pull request, merge. Citer le modèle Voyage-4-nano (vérifier sa licence sur sa page Hugging Face avant publication).
+#### 6. Mise en ligne
+**Publiée avec la V12.1** (pull request n°7, 02/12/2026) : les deux fichiers de vecteurs sont dans `data/` du dépôt (30 Mo : sous la limite GitHub de 100 Mo). À faire : citer le modèle Voyage-4-nano (licence à vérifier sur sa page Hugging Face).
