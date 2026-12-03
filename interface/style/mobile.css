@@ -1,6 +1,24 @@
 :root{--ft-col:2;--ft-gap:12px}
 .st-key-grille_onb{--ft-col:3}
-.block-container{max-width:460px!important;padding:1.4rem .75rem 6.6rem!important}
+/* marge haute : la barre de Streamlit Cloud (Share, ☆, ✎, GitHub) ne doit pas recouvrir le logo */
+.block-container{max-width:460px!important;padding:3.4rem .75rem 6.6rem!important}
+/* bandeau : « Son », « Mobile », Admin et le membre tiennent sur une ligne ; le membre = son avatar seul (le pseudo reste lu
+   par les lecteurs d'écran). Sur un écran très étroit, la ligne passe à la suivante au lieu d'écraser le pseudo. */
+.st-key-droite{flex-wrap:wrap!important;gap:.45rem!important;row-gap:.5rem!important}
+.st-key-droite [data-testid="stTooltipIcon"],.st-key-droite [data-testid="stTooltipHoverTarget"]:has(>svg){display:none!important}
+.st-key-droite .stButton button{padding-left:.6rem!important;padding-right:.6rem!important}
+.st-key-menu_membre,.st-key-droite>div:has(.st-key-menu_membre){flex:0 0 auto!important;width:auto!important;min-width:0}
+.st-key-droite{column-gap:.3rem!important;align-items:center!important}
+.st-key-droite>div:has(.st-key-menu_membre){align-self:center!important}
+.st-key-menu_membre{gap:0!important;justify-content:center}
+.st-key-menu_membre>.stElementContainer:has(style),.st-key-menu_membre>.stElementContainer:has(.ft-css){display:none!important}
+/* la barre du bas et le bandeau ne glissent pas avec le fondu de page */
+.stMainBlockContainer :is(.st-key-nav,.st-key-entete) .stElementContainer{animation:none}
+/* téléphones étroits : Admin en cadenas seul */
+@media (max-width:385px){.st-key-btn_admin button [data-testid="stMarkdownContainer"]{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+.st-key-menu_membre [data-testid="stPopoverButton"]{padding:.2rem .45rem .2rem .3rem!important;white-space:nowrap}
+.st-key-menu_membre [data-testid="stPopoverButton"] [data-testid="stMarkdownContainer"]{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.st-key-menu_membre [data-testid="stPopoverButton"]::before{margin-right:0!important}
 .ft-logo{font-size:.78rem}
 .st-key-nav{position:fixed!important;left:50%;transform:translateX(-50%);bottom:0;width:min(460px,100vw)!important;z-index:999991;
  justify-content:space-around!important;background:rgba(17,11,38,.97);backdrop-filter:blur(12px);border-top:1px solid var(--ft-ligne);
@@ -32,6 +50,12 @@
 .fj-bande{--fj-col:4;gap:8px}
 .stTabs [data-baseweb="tab-list"]{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
 :is(.st-key-pf_genres,.st-key-i_genres) [data-baseweb="button-group"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* libellés longs (« Comédie dramatique ») : sur deux lignes au lieu d'être coupés */
+:is(.st-key-pf_genres,.st-key-i_genres) [data-baseweb="button-group"] button :is(div,p,span){white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15}
+/* cartes : année et genre sur leur ligne, réactions ❤️ ➕ 🤮 dessous (le genre n'est plus coupé « Comé… ») */
+[class*="st-key-reac_"]:not([class*="st-key-reac_fiche_"]){flex-wrap:wrap!important;justify-content:space-around!important;padding:2px 6px 4px 8px}
+[class*="st-key-reac_"]:not([class*="st-key-reac_fiche_"])>.stElementContainer:first-child{flex:1 0 100%!important;width:100%!important}
+[class*="st-key-reac_"]:not([class*="st-key-reac_fiche_"]) .fc-meta{height:28px}
 :is(.st-key-pf_dec,.st-key-i_dec) [data-baseweb="button-group"]{grid-template-columns:repeat(3,minmax(0,1fr))}
 .st-key-mc_humeur [data-baseweb="button-group"]{grid-template-columns:repeat(2,minmax(0,1fr))}
 .fa-grille{grid-template-columns:1fr 1fr}
