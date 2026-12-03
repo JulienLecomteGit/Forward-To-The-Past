@@ -11,10 +11,11 @@ from html import escape
 import streamlit as st
 
 import recherche
-from config.affichage import LIGNES_PAR_PAGE_MES_FILMS
+from config.affichage import LIGNES_PAR_PAGE_MES_FILMS, REACTIONS
 from config.donnees import LIEUX
 from config.libelles import ONGLETS_MES_FILMS, TOUS_GENRES, TOUS_LIEUX, TRIS_CARNET, TRIS_LISTE
 from etat.actions import basculer, retirer_seance
+from etat.gel import geler
 from etat.navigation import ouvrir_fiche
 from interface.cartes import ligne_film
 from interface.mise_en_page import colonnes, titre_page
@@ -27,7 +28,9 @@ def afficher(ctx):
     """Page Mes films : carnet de séance puis un onglet par liste (favoris, à voir, pas pour moi)."""
     inter, seances = ctx.inter, ctx.seances
     titre_page("Mes films", "C")
-    tabs = st.tabs([f"🎟️ Carnet de séance ({len(seances)})"] + [f"{lib} ({len(inter[t])})" for t, (lib, _, _) in ONGLETS_MES_FILMS.items()])
+    # nombre de cartes affichées, figé pendant la visite : un libellé d'onglet qui change ramènerait au premier onglet
+    tabs = st.tabs([f"🎟️ Carnet de séance ({len(seances)})"]
+                   + [f"{lib} ({len(_liste_figee(ctx, t)[0])})" for t, (lib, _, _) in ONGLETS_MES_FILMS.items()])
     with tabs[0]:
         _carnet(ctx)
     for tab, t in zip(tabs[1:], ONGLETS_MES_FILMS):
@@ -70,18 +73,23 @@ def _plus(cle: str, n: int):
 
 
 def _lignes(ctx, cle: str, lignes: list, total: int, unite: str = "film"):
-    """lignes : (indice catalogue, html sous le titre, rappel corbeille, args, aide)."""
+    """lignes : (indice catalogue, html sous le titre, rappel du bouton, args, aide). Dans les listes ❤️ ➕ 🤮
+    (cle = type), le bouton est la réaction elle-même ; dans le carnet, la corbeille."""
     ss = st.session_state
     n = ss.get(f"mfn_{cle}", LIGNES_PAR_PAGE_MES_FILMS)
     if not lignes:
         st.info("Aucun film ne correspond à ta recherche.")
         return
     filtre = f" sur {total}" if len(lignes) != total else ""
+    emoji = next((e for t, e, _ in REACTIONS if t == cle), None)
+    action = f"sur {emoji} pour l'éteindre ou le rallumer" if emoji else "🗑️ pour le retirer"
     st.caption(f"{len(lignes)} {unite}{'s' if len(lignes) > 1 else ''}{filtre} · clique sur un film pour ouvrir sa fiche, "
-               "🗑️ pour le retirer")
+               f"{action}")
     with st.container(key=f"glignes_{cle}", horizontal=True):
         for j, sous, rappel, args, aide in lignes[:n]:
-            ligne_film(ctx.cat, j, f"{cle}_{ctx.cat.df.tconst[j]}", "mes_films", sous, rappel, args, aide)
+            t = ctx.cat.df.tconst[j]
+            ligne_film(ctx.cat, j, f"{cle}_{t}", "mes_films", sous, rappel, args, aide,
+                       reaction=(cle, t in ctx.inter[cle]) if emoji else None)
     if len(lignes) > n:
         st.button(f"Afficher {min(LIGNES_PAR_PAGE_MES_FILMS, len(lignes) - n)} de plus ({len(lignes) - n} restants)", icon=":material/expand_more:",
                   key=f"mfplus_{cle}", on_click=_plus, args=(cle, n), width="stretch")
@@ -121,12 +129,17 @@ def _carnet(ctx):
 
 
 # ------------------------------------------------------------------ favoris, à voir, pas pour moi
+def _liste_figee(ctx, t: str) -> tuple[list, dict]:
+    """Films et dates d'ajout tels qu'à l'arrivée sur la page : un film éteint reste dans la liste, à sa place."""
+    return geler(f"mes_{t}", lambda: (list(ctx.inter[t]), dict(ctx.inter.get("_dates", {}))))
+
+
 def _liste(ctx, t: str):
     """Onglet favoris / à voir / pas pour moi (t = like, liste, dislike) : outils de recherche et tri, puis les lignes."""
     cat, inter = ctx.cat, ctx.inter
     _, vide, aide = ONGLETS_MES_FILMS[t]
-    dates = inter.get("_dates", {})
-    films = [cat.position[c] for c in inter[t] if c in cat.position]
+    connus, dates = _liste_figee(ctx, t)
+    films = [cat.position[c] for c in connus if c in cat.position]
     if not films:
         st.info(vide)
         return

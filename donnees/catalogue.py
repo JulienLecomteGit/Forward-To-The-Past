@@ -1,7 +1,7 @@
 """Catalogue de films : recherche du fichier CSV, contrôle et nettoyage des colonnes, index (genres, personnes,
 ressemblance des synopsis) et recherche par titre ou par nom.
 
-V12 : la ressemblance des synopsis vient des vecteurs Voyage-4-nano (data/vecteurs_voyage4nano.*) ; à défaut
+V13 : la ressemblance des synopsis vient des vecteurs Voyage-4-large (data/vecteurs_voyage4large.*) ; à défaut
 (fichiers absents ou non conformes), retour automatique au TF-IDF de la V10.5.
 
 Utilise     : config (catalogue), donnees (vecteurs), outils (calcul, texte)
@@ -96,7 +96,7 @@ class Catalogue:
         # Mots-clés TMDB (explication « Histoire proche (…) » en V12) : les plus rares parlent le plus.
         self.mots_cles = list(df["mots_cles"])
         self.frequence_mot = Counter(m for mots in self.mots_cles for m in set(mots))
-        # Ressemblance des synopsis : vecteurs Voyage-4-nano (V12) ou, à défaut, TF-IDF (V10.5).
+        # Ressemblance des synopsis : vecteurs Voyage-4-large (V13) ou, à défaut, TF-IDF (V10.5).
         self.vecteurs = vecteurs
         if vecteurs is not None:
             self.mode_histoire, self.info_histoire = "voyage", info

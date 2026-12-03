@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import streamlit as st
 
+from etat.gel import degeler
+
 
 def ouvrir_fiche(tconst: str, origine: str) -> None:
     """Ouvre la fiche d'un film en retenant la page d'où l'on vient (pour « Retour »)."""
@@ -19,6 +21,7 @@ def ouvrir_fiche(tconst: str, origine: str) -> None:
 
 def aller(page: str) -> None:
     """Change de page et ferme la fiche ouverte."""
+    degeler()
     st.session_state["page"] = page
     st.session_state.pop("fiche", None)
     st.session_state["_haut"] = True
@@ -36,4 +39,5 @@ def deconnecter() -> None:
     """Oublie le membre et les étapes en cours, puis revient à l'accueil."""
     for k in ("uid", "fiche", "fiche_origine", "page_avant", "inscription", "roue", "dest_annee"):
         st.session_state.pop(k, None)
+    degeler()
     st.session_state["page"] = "accueil"

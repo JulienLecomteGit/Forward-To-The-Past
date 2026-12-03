@@ -72,3 +72,8 @@
 .stTabs [data-baseweb="tab-list"]{gap:.45rem!important}
 .st-key-gmembres_annees{--fm-col:4}
 .st-key-regcartes>[data-testid="stLayoutWrapper"]{min-width:100%}
+/* Mes films sur mobile : une carte par ligne */
+[class*="st-key-glignes_"]>[data-testid="stLayoutWrapper"]{flex:0 0 100%!important;width:100%!important}
+.fl-ligne{grid-template-columns:96px minmax(0,1fr);gap:12px;padding:10px 12px 10px 10px;min-height:170px}
+.fl-ligne img{width:96px;height:144px}
+.fl-titre{font-size:1.05rem}.fl-meta,.fl-info,.fl-avis{font-size:.8rem}

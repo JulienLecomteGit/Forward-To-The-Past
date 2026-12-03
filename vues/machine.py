@@ -20,6 +20,7 @@ from config.affichage import ANNEE_DE_DEPART, COULEURS_CRITERES, DERNIER_DEPART_
 from config.catalogue import ANNEE_MAX, ANNEE_MIN
 from config.libelles import HUMEURS
 from config.reglages_moteur import COMPOSANTES, LIBELLES
+from etat.gel import geler
 from etat.actions import annoncer
 from etat.navigation import ouvrir_fiche
 from interface.cartes import grille
@@ -74,7 +75,8 @@ def _tu_as_aime(ctx):
     i = cat.position[actuel]
     masquer = st.toggle("🙈 Masquer les films que j'ai déjà vus", value=True, key="mc_masquer")
     exclure = list(ctx.connus()) if masquer else []
-    res = similaires(cat, i, ctx.p, ctx.comm, exclure=[k for k in exclure if k != i])
+    res = geler("tu_as_aime", lambda: similaires(cat, i, ctx.p, ctx.comm, exclure=[k for k in exclure if k != i]),
+                (i, masquer))
     f = cat.film(i)
     st.caption(f"Tu as choisi **{f['titre']}**{annee_entre_parentheses(f['annee'])} — voici tes {len(res.indices)} films à découvrir :")
     grille(cat, res.indices, "machine", "reco_machine", res=res, inter=ctx.inter, raisons=True)
@@ -123,7 +125,8 @@ def _destination(ctx):
     y = ss.mc_annee
     filtre = cat.annee == y
     n = 4
-    res = pour_toi(cat, ctx.profil, dict(ctx.p, masquer_vus=False), ctx.comm, n=2 * n, filtre=filtre)
+    res = geler("destination", lambda: pour_toi(cat, ctx.profil, dict(ctx.p, masquer_vus=False), ctx.comm, n=2 * n,
+                                                filtre=filtre), y)
     section(f"Tes films de {y}", "choisis selon ton profil", logo="C")
     grille(cat, res.indices, f"annee{y}", "reco_machine", inter=ctx.inter, res=res)
     top = np.where(filtre)[0]
@@ -238,8 +241,8 @@ def _convecteur(ctx):
                  f".st-key-cv_resultat{{animation:cv-res-{n} .7s ease 3.3s both}}"
                  f"@media (prefers-reduced-motion:reduce){{.st-key-cv_resultat{{animation:none}}}}")
     with st.container(key="cv_resultat"):
-        res = pour_toi(cat, ctx.profil, ctx.p, ctx.comm, n=1)
+        res, suite = geler("roue", lambda: (pour_toi(cat, ctx.profil, ctx.p, ctx.comm, n=1),
+                                            similaires(cat, j, ctx.p, ctx.comm, exclure=list(ctx.connus()), n=3)), (j, n))
         section(f"⚡ Destination {annee} : {cat.df.titre[j]}", " · ".join(pourquoi(cat, res, j, 3)))
-        suite = similaires(cat, j, ctx.p, ctx.comm, exclure=list(ctx.connus()), n=3)
         grille(cat, [j] + suite.indices, "roue", "reco_machine", inter=ctx.inter, res=res)
         st.caption("Le premier film est ta destination ; les trois suivants prolongent la soirée.")

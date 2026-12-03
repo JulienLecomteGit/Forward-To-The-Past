@@ -1,9 +1,6 @@
 /* ---------- Mes films : lignes compactes cliquables */
 [class*="st-key-glignes_"]{flex-wrap:wrap!important;gap:12px!important;align-items:stretch!important}
 [class*="st-key-glignes_"]>[data-testid="stLayoutWrapper"]{flex:0 0 calc((100% - 12px) / 2)!important;width:calc((100% - 12px) / 2)!important;min-width:0}
-[class*="st-key-lf_"]{position:relative;gap:0!important;height:100%;background:var(--ft-carte);border:1px solid var(--ft-ligne);border-radius:14px;
- box-shadow:0 6px 16px rgba(0,0,0,.28);transition:border-color .15s ease,transform .15s ease}
-[class*="st-key-lf_"]:hover{border-color:rgba(218,75,132,.5);transform:translateY(-2px)}
 [class*="st-key-lf_"]>.stElementContainer:first-child,[class*="st-key-lf_"]>.stElementContainer:first-child>div{height:100%}
 .fl-ligne{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:start;padding:10px 52px 10px 10px;height:100%;min-height:108px}
 .fl-ligne img{width:58px;height:87px;object-fit:cover;border-radius:8px;background:#241942;position:relative;display:block}

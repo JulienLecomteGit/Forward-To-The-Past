@@ -38,6 +38,7 @@ ZONES = [  # ordre d'application des styles (ordinateur et mobile)
     "16_divers.css",                   # étapes de l'inscription, coche, panneau LED, ligne de séance, étoiles
     "17_titres_fuite.css",             # titres « Ligne de fuite » : logo, titre Kanit, filet orange → fuchsia, sous-titre
     "18_animations_et_cadran.css",     # animations (titres, cartes, réactions, fondu) et pont caché du cadran temporel
+    "19_reactions_mes_films.css",      # ➕ plus visible ; Mes films : grandes cartes et réaction en bas à droite
 ]
 
 

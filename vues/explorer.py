@@ -14,6 +14,7 @@ from config.affichage import EMOJI_GENRE, FILMS_PAR_PAGE_EXPLORER
 from config.catalogue import ANNEE_MAX, ANNEE_MIN
 from config.libelles import TRIS_EXPLORER
 from donnees import journal
+from etat.gel import geler
 from etat.navigation import ouvrir_fiche
 from interface.cartes import grille
 from interface.mise_en_page import colonnes, selon_ecran, titre_page
@@ -30,8 +31,8 @@ def afficher(ctx):
     masque = _masque(ctx, genres, annees, duree, note, fr, masquer)
     base = np.array(cat.chercher(q, None), dtype=int) if q.strip() else np.arange(cat.n)
     idx = base[masque[base]] if len(base) else base
-    idx, res = _trier(ctx, idx, tri, q)
     signature = (q, tuple(genres), tri, annees, duree, note, fr, masquer)
+    idx, res = geler("explorer", lambda: _trier(ctx, idx, tri, q), signature)
     pas = selon_ecran(ctx.mobile, FILMS_PAR_PAGE_EXPLORER)
     if ss.get("ex_sig") != signature:
         ss.ex_sig, ss.ex_limite = signature, pas

@@ -1,6 +1,10 @@
-# 🍿 Forward To The Past · ciné-club
+# 🍿 Forward To The Past · ciné-club · V13
 
 [![Ouvrir dans Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://forward-to-the-past.streamlit.app/) · **App en ligne : https://forward-to-the-past.streamlit.app/**
+
+**V13 · 03/12/2026.** Le critère « Histoire » utilise Voyage-4-large sur les 7 356 films du catalogue, avec 2 048 dimensions. Le moteur lit les vecteurs dans `data/`. Pour lancer cette version, décompresse le ZIP et suis la section de lancement ci-dessous.
+
+V13, mise à jour d'interface (03/12/2026) · réactions ❤️ ➕ 🤮 qui ne font plus disparaître les films, nouvelles cartes « Mes films », ➕ violet, son au retrait d'un 🤮, correction d'un plantage de l'accueil. Détails : « Historique des versions ».
 
 Version 12.1.1 (03/12/2026) · corrections d'affichage **mobile** : bandeau sur une ligne (membre en avatar), genre des cartes et libellés non coupés, hauteur du cadran temporel, bandeau et barre du bas fixes pendant le fondu.
 
@@ -25,7 +29,7 @@ Application Streamlit du Projet 2 (appel à projets CNC) : ciné-club rétro 80s
 | Contrôle de non-régression | `controle_fttp/LISEZMOI.md` |
 | Nouveautés, contrôles et **limites connues** par version | section « Historique des versions » en bas de ce fichier |
 
-Dépôt public : https://github.com/JulienLecomteGit/Forward-To-The-Past · App en ligne : https://forward-to-the-past.streamlit.app/
+Liens du projet : https://github.com/JulienLecomteGit/Forward-To-The-Past · https://forward-to-the-past.streamlit.app/
 
 ---
 
@@ -33,7 +37,7 @@ Dépôt public : https://github.com/JulienLecomteGit/Forward-To-The-Past · App 
 
 ```powershell
 # 1. Se placer dans le dossier du projet
-cd "C:\chemin\vers\Forward_To_The_Past"
+cd "C:\chemin\vers\Forward_To_The_Past_V13"
 
 # 2. Créer l'environnement virtuel (une seule fois)
 py -3.12 -m venv .venv
@@ -85,7 +89,7 @@ Dans VS Code, `Ctrl+Maj+P` › **Python: Select Interpreter** › `.venv`.
 | **Explorer** | **Recherche prédictive** (vignette + année dès la 1re lettre, films et personnes) titre FR/VO, acteur ou réalisateur ; filtres genre, période, durée, note, cinéma français ; tri « Pour toi » |
 | **88 MPH** | *Tu as aimé… ?* (moteur + graphique de décision) · *Destination année* (**cadran temporel** : on tape une année sur les afficheurs LED rouges puis VALIDER ; bips des touches, buzzer d'erreur, extrait vocal ; la page glisse vers les films de l'année) · **Convecteur temporel** (affiché dès le chargement, sans film, au repos) : humeur → animation façon DeLorean (compteur et jauge 0 → 88 MPH, convecteur temporel détaillé, destination tapée sur les **Time Circuits** rouge/vert/ambre, convecteur qui s'emballe, 0 → 88 MPH, 1,21 gigowatts, onde de choc, flash, traînées de feu ; à l'arrivée PRESENT TIME passe à la date du film) puis **jaquette du film qui se matérialise — cliquable pour ouvrir la fiche** |
 | **Fiche film (pleine page)** | Affiche + réactions, synopsis, saga/réalisation/casting, bande-annonce/IMDb/TMDB, **carnet de séance** (date, lieu, note ★, avis), « Pourquoi ce film pour toi ? », films proches, bouton Retour |
-| **Mes films** | Carnet de séance (compteurs), Favoris, À voir, Pas pour moi en **lignes compactes** : clic = fiche, 🗑️ = retirer · recherche prédictive limitée à la liste (titre, réalisateur, acteur), filtre (lieu ou genre), **tri** (date, note, titre, année, durée) · 20 lignes puis « Afficher plus » |
+| **Mes films** | Carnet de séance (compteurs), Favoris, À voir, Pas pour moi en **grandes cartes** (mêmes effets que « Pour toi ») : clic = fiche, ❤️ ➕ 🤮 s'éteint ou se rallume sans faire disparaître le film (🗑️ reste pour le carnet) · recherche prédictive limitée à la liste (titre, réalisateur, acteur), filtre (lieu ou genre), **tri** (date, note, titre, année, durée) · 20 lignes puis « Afficher plus » |
 | **Profil** | Avatar, niveau & XP, **Mon Rewind**, **jumeaux ciné** (cartes avatar), **9 badges avec progression**, **Mes préférences** (ADN ciné : choix + ce que le moteur utilise en ce moment ; genres et décennies en grille alignée), avatar, infos, **export JSON / suppression (RGPD)** |
 | **Admin (007)** | Espace séparé (sans la navigation membre) : vue d'ensemble (KPI + graphiques) · membres (e-mails masqués) · **recette du moteur + réglages en cartes, aperçu avant/après en jaquettes** · **qualité du moteur** (test, exemple concret, simulation « le membre a-t-il la main ? ») · **🖼️ Avatars** · journal & base |
 | **📱 Mobile** | Détection automatique + bouton de bascule (cadre téléphone sur ordinateur). Barre de navigation en bas, grilles en 2 colonnes |
@@ -166,7 +170,7 @@ Interrupteur **« Son »** dans le bandeau (actif par défaut). Fichiers dans `s
 | Quand | Son |
 |---|---|
 | Premier clic ou première touche de la page | `FFTP_Theme.mp3` (les navigateurs interdisent l'audio avant un premier geste) |
-| ❤️ ajouté · ❤️ retiré · 🤮 ajouté | `pizza.mp3` · `Non_Salauds.mp3` · `pas_le_pied.mp3` |
+| ❤️ ajouté · ❤️ retiré · 🤮 ajouté · 🤮 retiré | `pizza.mp3` · `Non_Salauds.mp3` · `pas_le_pied.mp3` · `effacedelarealite.mp3` |
 | « Lancer le convecteur temporel » | `Bon-voyage-Attention-a-la-tete.mp3` |
 | Cadran temporel | bips des touches, buzzer d'erreur, un des 4 extraits vocaux au VALIDER |
 
@@ -205,7 +209,7 @@ Forward_To_The_Past/
 ├── composants/recherche/   # composant HTML/JS de la recherche prédictive
 ├── vues/                   # un fichier par écran : auth, accueil, explorer, machine, fiche, mes_films, profil
 │   └── admin/              # espace admin : un fichier par onglet (+ connexion, chargement, comparaison, simulation)
-├── data/                   # Catalogue_CNC_VF.csv + vecteurs_voyage4nano.npz / .json (critère « Histoire ») + fttp.db (créée au lancement)
+├── data/                   # Catalogue_CNC_VF.csv + vecteurs_voyage4large.npz / .json (critère « Histoire ») + fttp.db (créée au lancement)
 ├── static/                 # logo, bannière, avatars/ (+ mini/, avatars.json), 39 affiches locales, affiche_introuvable.png,
 │                           #   logos/ (27 pictogrammes des titres), sons/ (8 MP3 : thème, réactions, cadran), polices/
 ├── .streamlit/             # config.toml (thème, fichiers statiques) + secrets.toml.exemple
@@ -213,7 +217,7 @@ Forward_To_The_Past/
 ├── LISEZMOI_CODE.md        # comprendre et modifier le code : « je veux modifier… → fichier », glossaire, règles
 ├── controle_correspondance.json  # où se trouve chaque élément de la V9 (utilisé par le kit de contrôle)
 ├── controle_fttp/          # kit de contrôle de non-régression (voir controle_fttp/LISEZMOI.md)
-├── controle_v12/           # tests pytest de la V12 : vecteurs, repli TF-IDF, alignement (python -m pytest controle_v12 -q)
+├── controle_v13/           # contrôles du moteur, des vecteurs Large et du repli TF-IDF
 └── requirements.txt        # librairies (Streamlit 1.50, pandas, scikit-learn, plotly, Pillow…)
 ```
 
@@ -251,6 +255,26 @@ Le dossier `controle_fttp/` contient le kit qui prouve qu'une version modifiée 
 ---
 
 ## 📝 Historique des versions
+
+### Interface : réactions et « Mes films » (03/12/2026)
+
+Le moteur, le catalogue et les données membres ne changent pas.
+
+| Partie | Changement | Fichiers |
+|---|---|---|
+| **Accueil** | Plus de plantage quand les curseurs admin « Préférences de l'inscription » et « Ce que le membre a aimé depuis » sont à 0 : le critère principal s'affiche à la place des genres. | `vues/accueil.py` |
+| **Réactions** | Réagir ne fait plus disparaître un film : les listes restent figées jusqu'au changement de page, le bouton s'allume ou s'éteint avec un « pop ». | `etat/gel.py` (nouveau), `etat/actions.py`, `etat/navigation.py`, `vues/` |
+| **Mes films** | Cartes plus grandes avec les mêmes contour, lumière, survol et entrée en cascade que « Pour toi » ; le ❤️ ➕ ou 🤮 remplace la poubelle (sauf dans le carnet). | `interface/cartes.py`, `vues/mes_films.py`, `05_cartes_film.css`, `11_mes_films.css`, `15_onglets_et_boutons_80s.css`, `18_animations_et_cadran.css`, `19_reactions_mes_films.css` (nouveau), `mobile.css`, `interface/theme.py` |
+| **➕** | Gris quand il est éteint, violet `#7117E3` sans fond ni contour quand il est sélectionné. | `19_reactions_mes_films.css` |
+| **Son** | Retirer un 🤮 joue `effacedelarealite.mp3` ; retirer un ❤️ depuis les favoris joue `Non_Salauds.mp3`. | `interface/sons.py`, `static/sons/` |
+
+### V13 (03/12/2026)
+
+La base est la V12.1 du dossier de référence, avec ses corrections mobiles V12.1.1. Les vecteurs Large remplacent Nano pour le critère Histoire. Le texte de chaque film regroupe les synopsis français et source et les mots-clés. Le catalogue garde ses 53 colonnes. Les pondérations et les règles de classement proviennent de la V12.1.
+
+Les fichiers `data/vecteurs_voyage4large.npz` et `data/vecteurs_voyage4large.json` sont inclus. Le manifeste identifie le modèle, le corpus et les empreintes des fichiers. Voyage communique un alias de modèle pour cet export API. Le SHA-256 de la matrice livrée figure dans le manifeste.
+
+Dans **Admin → Qualité**, la ligne « Critère Histoire » indique le modèle effectivement chargé. Le contrôle livré s'exécute depuis le dossier de l'application avec `python -m unittest discover -s controle_v13 -p test_livraison.py -v`. La suite étendue se lance avec `python -m pytest controle_v13 -q`.
 
 ### V12.1 (02/12/2026)
 

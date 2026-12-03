@@ -1,6 +1,6 @@
-"""Contrôles V12 (pytest) : branchement des vecteurs Voyage-4-nano et repli TF-IDF.
+"""Contrôles V13 (pytest) : branchement des vecteurs Voyage-4-large et repli TF-IDF.
 
-Lancer depuis la racine du projet :  python -m pytest controle_v12 -q
+Lancer depuis la racine du projet :  python -m pytest controle_v13 -q
 - Maquette : vecteurs factices au format exact du fichier réel (tconst + float16, manifeste complet).
 - Vrais vecteurs : testés seulement s'ils sont présents dans data/.
 - Code V10.5 : si FTTP_V10_5=<dossier du code V10.5>, le repli TF-IDF doit donner EXACTEMENT les mêmes
@@ -85,6 +85,8 @@ def test_alignement_tconst(tmp_path, contenu):
 
 
 @pytest.mark.parametrize("surcharge, motif", [
+    ({"modele": "voyageai/voyage-4-nano"}, "modele"),
+    ({"sha256_corpus": "0" * 64}, "sha256_corpus"),
     ({"texte": "overview"}, "texte"),
     ({"dimension": 1024}, "dimension"),
     ({"revision": "autre"}, "revision"),
@@ -132,14 +134,14 @@ V10_5 = os.environ.get("FTTP_V10_5", "")
 
 @pytest.mark.skipif(not V10_5, reason="FTTP_V10_5 non défini (dossier du code V10.5)")
 def test_repli_identique_v10_5(tmp_path):
-    """Sans vecteurs, la V12 doit recommander exactement comme la V10.5 (mode film et mode membre)."""
+    """Sans vecteurs, la V13 doit recommander exactement comme la V10.5 (mode film et mode membre)."""
     script = Path(__file__).with_name("empreinte_moteur.py")
     vide = tmp_path / "vide"
     vide.mkdir()
     sortie = {}
-    for nom, code in (("v10_5", V10_5), ("v12", str(RACINE))):
+    for nom, code in (("v10_5", V10_5), ("v13", str(RACINE))):
         env = dict(os.environ, PYTHONHASHSEED="0", FTTP_SANS_VECTEURS=str(vide))
         r = subprocess.run([sys.executable, str(script), code], capture_output=True, text=True, env=env, cwd=tmp_path)
         assert r.returncode == 0, r.stderr
         sortie[nom] = json.loads(r.stdout)
-    assert sortie["v10_5"] == sortie["v12"]
+    assert sortie["v10_5"] == sortie["v13"]

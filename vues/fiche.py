@@ -18,6 +18,7 @@ from config.donnees import LIEUX
 from config.reglages_moteur import LIBELLES
 from donnees import journal
 from etat.actions import enregistrer_seance, retirer_seance
+from etat.gel import geler
 from etat.navigation import retour
 from interface.cartes import grille, reactions
 from interface.mise_en_page import colonnes, section, titre_fuite_html
@@ -60,7 +61,7 @@ def afficher(ctx):
 
     st.divider()
     section(f"Films similaires à {f['titre']}", "selon le moteur de recommandation", logo="E")
-    sim = similaires(cat, j, ctx.p, ctx.comm, n=4)
+    sim = geler("similaires", lambda: similaires(cat, j, ctx.p, ctx.comm, n=4), tconst)
     grille(cat, sim.indices, f"sim_{tconst}", "reco_fiche", inter=inter, res=sim, seances=ctx.seances)
 
 

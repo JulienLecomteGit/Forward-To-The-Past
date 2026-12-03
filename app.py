@@ -15,7 +15,7 @@ st.set_page_config(page_title="Forward To The Past · Ciné-club 88 MPH", page_i
 from demo.generation import generer as generer_demo  # noqa: E402
 from donnees import base  # noqa: E402
 from medias import avatars  # noqa: E402
-from etat.actions import afficher_toasts  # noqa: E402
+from etat.actions import afficher_toasts, css_reaction_eteinte  # noqa: E402
 from etat.cache import catalogue  # noqa: E402
 from etat.contexte import construire  # noqa: E402
 from etat.navigation import aller, deconnecter  # noqa: E402
@@ -95,6 +95,7 @@ def main():
     ctx = construire(cat)
     entete(ctx)
     afficher_toasts()
+    style(css_reaction_eteinte())  # toujours présent : la page garde la même structure d'une exécution à l'autre
     if ss.page == "admin":
         admin.afficher(ctx)
     elif not ctx.uid:

@@ -1,6 +1,6 @@
 """Empreinte des recommandations « Tu as aimé X ? » sur 200 films (réglages d'usine) — sortie JSON.
-Usage : python empreinte_moteur.py <dossier du code>   (V10.5 ou V12)
-FTTP_SANS_VECTEURS=<dossier vide> force la V12 à chercher ses vecteurs là (→ repli TF-IDF)."""
+Usage : python empreinte_moteur.py <dossier du code>   (V10.5 ou V13)
+FTTP_SANS_VECTEURS=<dossier vide> force la V13 à chercher ses vecteurs là (→ repli TF-IDF)."""
 import inspect
 import json
 import os

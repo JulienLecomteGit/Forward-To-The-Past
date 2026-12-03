@@ -1,6 +1,6 @@
-"""V12 — Vecteurs des synopsis (Voyage-4-nano) : lecture des deux fichiers de data/, contrôles, alignement.
+"""V13 — Vecteurs des synopsis (Voyage-4-large) : lecture des deux fichiers de data/, contrôles, alignement.
 
-Les vecteurs sont calculés hors de l'app (Colab, GPU). L'app lit seulement une matrice de nombres :
+Les vecteurs sont calculés hors de l'app (API Voyage). L'app lit seulement une matrice de nombres :
 aucun modèle, aucun appel réseau. Tout écart (fichier absent, autre catalogue, autre modèle, fichier
 altéré) renvoie None et un motif lisible : le catalogue repasse alors sur le TF-IDF de la V10.5.
 
@@ -60,7 +60,7 @@ def charger(tconst: list[str], sha_catalogue: str, dossier: Path = DOSSIER_DATA)
     matrice = brut[[ligne[t] for t in tconst]].astype(np.float32)
     if not np.isfinite(matrice).all():
         return None, "valeurs non numériques dans la matrice"
-    return recentrer(matrice), f"Voyage-4-nano · {carte['texte']} · {carte['dimension']} dimensions · {len(ids)} films"
+    return recentrer(matrice), f"{carte['modele']} · {carte['texte']} · {carte['dimension']} dimensions · {len(ids)} films"
 
 
 def recentrer(matrice: np.ndarray) -> np.ndarray:

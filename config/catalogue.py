@@ -15,14 +15,16 @@ REQUIS = ("tconst", "titre_affiche", "originalTitle", "startYear", "runtimeMinut
           "averageRating", "numVotes", "overview", "poster_path", "acteurs_principaux", "acteurs_nconst",
           "realisateurs", "realisateurs_nconst", "mots_cles")
 
-# V12 — Vecteurs des synopsis (modèle Voyage-4-nano), calculés HORS de l'app et rangés dans data/.
+# V13 — Vecteurs des synopsis (modèle Voyage-4-large), calculés HORS de l'app et rangés dans data/.
 # L'app ne charge jamais le modèle : elle lit une matrice films × 2048 et fait des produits scalaires.
 # Si les fichiers manquent ou ne correspondent pas au catalogue, l'app repasse sur le TF-IDF de la V10.5.
-VECTEURS_NOM = "vecteurs_voyage4nano.npz"      # tconst + matrice float16 (films × dimension)
-MANIFESTE_NOM = "vecteurs_voyage4nano.json"    # carte d'identité : modèle, révision, texte, empreintes
+VECTEURS_NOM = "vecteurs_voyage4large.npz"      # tconst + matrice float16 (films × dimension)
+MANIFESTE_NOM = "vecteurs_voyage4large.json"    # carte d'identité : modèle, révision, texte, empreintes
 VECTEURS_ATTENDUS = {                          # valeurs exigées dans le manifeste
-    "modele": "voyageai/voyage-4-nano",
-    "revision": "587d8d6dcaec029a9779c2098d6af020e4a07c01",
+    "modele": "voyage-4-large",
+    "revision": "alias API, révision des poids non exposée",
+    "input_type": "document",
+    "sha256_corpus": "17ff08f9d5ef29c015fbf47e7f5b70949a848e427b915a2084010022486213f2",
     "texte": "bilingue_mots_cles",             # synopsis FR + synopsis source + mots-clés TMDB
     "dimension": 2048,
 }

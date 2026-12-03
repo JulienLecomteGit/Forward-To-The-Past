@@ -82,13 +82,21 @@ def grille(cat, indices, cle: str, origine: str, inter=None, res=None, raisons: 
                   raison=raison, seance=(seances or {}).get(t), actions=actions(j) if actions else None)
 
 
-def ligne_film(cat, j: int, cle: str, origine: str, sous_html: str, rappel, args, aide: str) -> None:
-    """Carte-ligne : un clic ouvre la fiche, la corbeille (en bas à droite) retire le film de la liste."""
+def ligne_film(cat, j: int, cle: str, origine: str, sous_html: str, rappel, args, aide: str,
+               reaction: tuple | None = None) -> None:
+    """Carte-ligne : un clic ouvre la fiche ; en bas à droite, la corbeille (carnet) ou, avec
+    reaction=(type, actif), le ❤️ ➕ 🤮 de la liste, qui s'allume ou s'éteint sans retirer la carte."""
     f = cat.film(j)
-    url = url_affiche(f["affiche"], "w185")
+    url = url_affiche(f["affiche"], "w342")
     img = f'<img src="{url}" alt="" loading="lazy">'
     with st.container(key=f"lf_{cle}"):
         st.html(f'<div class="fl-ligne">{img}<div><div class="fl-titre">{escape(f["titre"])}</div>'
                 f'<div class="fl-meta">{escape(meta_film(f))}</div>{sous_html}</div></div>')
         st.button(f"Ouvrir la fiche de {f['titre']}", key=f"lfo_{cle}", on_click=ouvrir_fiche, args=(f["tconst"], origine))
-        st.button("Retirer", icon=":material/delete:", key=f"lfx_{cle}", on_click=rappel, args=args, help=aide)
+        if reaction:
+            type_, actif = reaction
+            emoji, nom = next((e, n) for t, e, n in REACTIONS if t == type_)
+            st.button(emoji, key=f"lfr_{type_}_{cle}", on_click=rappel, args=args, help=aide if actif else nom,
+                      type="primary" if actif else "secondary")
+        else:
+            st.button("Retirer", icon=":material/delete:", key=f"lfx_{cle}", on_click=rappel, args=args, help=aide)

@@ -1,6 +1,6 @@
 # Forward To The Past — comprendre et modifier le code
 
-> Version documentée : **V12.1** (02/12/2026). Pour lancer l'app et découvrir ses écrans : `README.md`.
+> Version documentée : **V13** (03/12/2026), dérivée de V12.1. Le modèle Large et les noms de ses fichiers sont définis dans `config/catalogue.py`. Pour lancer l'app et découvrir ses écrans : `README.md`.
 > Ce document explique **comment le code est rangé**, **où modifier quoi**, et **comment vérifier** qu'une modification n'a rien cassé.
 > Schéma d'ensemble : section 3 ci-dessous. Limites connues : `README.md` (section « Historique des versions »).
 > **Apparence** (couleurs, polices, tailles, alignements, contours, arrondis, ombres…) : section 5 (« Je veux modifier… → fichier ») et dossier `interface/style/` (un fichier CSS par zone d'écran, liste dans `interface/theme.py`).
@@ -120,6 +120,8 @@ flowchart TB
 | Le style d'une zone de l'écran | `interface/style/NN_<zone>.css` | liste des zones dans `interface/theme.py` (`ZONES`). Relancer l'app après une modification `.css` |
 | L'affichage mobile | `interface/style/mobile.css` | et les couples `(ordinateur, mobile)` de `config/affichage.py` |
 | Un titre de page ou de rubrique (logo, taille, filet) | `interface/mise_en_page.py` + `interface/style/17_titres_fuite.css` | `titre_page`, `section(titre, sous_titre, logo="B")` ; le logo se choisit par sa lettre dans `interface/logos_titres.py` (`LOGOS`) ; images dans `static/logos/` |
+| Les cartes de « Mes films » et la couleur du ➕ | `interface/style/19_reactions_mes_films.css` | effets communs aux cartes : `05_cartes_film.css` et `18_animations_et_cadran.css` |
+| Le maintien des films à l'écran après une réaction | `etat/gel.py` | `geler` dans chaque page, `degeler` au changement de page |
 | Les animations (titres, cartes, réactions, fondu) | `interface/style/18_animations_et_cadran.css` | un bloc commenté par effet ; relancer l'app après modification |
 | Le cadran temporel (aspect, sons, bornes d'années) | `interface/cadran.html` + `interface/cadran.py` | `cadran.py` injecte les bornes du catalogue ; le HTML est lu au démarrage (relancer l'app) |
 | Ce qui se passe quand le cadran valide une année | `vues/machine.py` | `_arrivee` (reçoit l'année par le champ caché `dest_pont`), `_destination` |
@@ -247,13 +249,14 @@ Tableau généré à partir des en-têtes des fichiers (toujours à jour avec le
 | `generation.py` | 349 | Génère des membres fictifs cohérents pour la démo (préférences, j'aime, notes, liste, connexions). | `generer`, `main` |
 | `profils.py` | 87 | Données de démonstration : comptes de démo, prénoms, noms, villes, « tribus » de goûts, avis types. | — |
 
-### `etat/` — Ce qui vit le temps d'une session : caches, contexte, actions des boutons, navigation, XP. (6 fichiers, 291 lignes)
+### `etat/` — Ce qui vit le temps d'une session : caches, contexte, actions des boutons, navigation, XP. (7 fichiers, 291 lignes)
 
 | Fichier | Lignes | Rôle | Fonctions principales |
 |---|---:|---|---|
 | `__init__.py` | 5 | État de l'app : cache, contexte de la page, actions des boutons, navigation, gamification. | — |
 | `actions.py` | 71 | Actions des boutons (callbacks) : ❤️ ➕ 🤮 vu, note, carnet de séance, et messages (toasts) qui les confirment. | `annoncer`, `afficher_toasts`, `basculer`, `noter`, `enregistrer_seance`, `retirer_seance` |
 | `cache.py` | 66 | Chargements mis en mémoire (cache Streamlit) : catalogue de films, communauté des membres, réglages du moteur. | `catalogue`, `communaute`, `parametres` |
+| `gel.py` | – | Fige les listes de films le temps d'une page : réagir ne fait rien disparaître. | `geler`, `degeler` |
 | `contexte.py` | 61 | Contexte d'une exécution de page (Ctx) : catalogue, communauté, réglages, affichage mobile, et le membre connecté (fiche, préférences, avis, profil moteur, carnet). Construit une fois au début de chaque affichage. | `Ctx`, `construire` |
 | `gamification.py` | 48 | Gamification : points d'expérience (XP), niveau atteint et badges avec leur progression. | `xp`, `niveau`, `badges` |
 | `navigation.py` | 39 | Navigation entre les écrans (mémorisée dans la session) : aller à une page, ouvrir une fiche film, revenir, se déconnecter. Pose le drapeau `_haut` (retour en haut, voir `interface/defilement.py`). | `ouvrir_fiche`, `aller`, `retour`, `deconnecter` |
@@ -265,14 +268,14 @@ Tableau généré à partir des en-têtes des fichiers (toujours à jour avec le
 | `__init__.py` | 6 | Interface : tout ce qui se voit à l'écran — thème CSS (dossier style/) et briques réutilisables (cartes, tuiles, barres, jaquettes, graphiques, Time Circuits). Elles dessinent, elles ne décident pas. | — |
 | `barres.py` | 32 | Barres de répartition colorées avec légende (« recette » du moteur, goûts d'un membre) et pastilles de goûts. | `barre`, `gouts_html` |
 | `cadran.py` | 23 | Cadran temporel (circuits DeLorean) : saisie de l'année de destination dans 88 MPH › Destination année (composant HTML `cadran.html`, votre HTML adapté). | `afficher` |
-| `cartes.py` | 94 | Cartes film (affiche, réactions ❤️ ➕ 🤮, score, chiffres) et grilles de cartes ; ligne compacte de « Mes films ». | `reactions`, `carte`, `grille`, `ligne_film` |
+| `cartes.py` | 94 | Cartes film (affiche, réactions ❤️ ➕ 🤮, score, chiffres) et grilles de cartes ; carte horizontale de « Mes films ». | `reactions`, `carte`, `grille`, `ligne_film` |
 | `cartes_membres.py` | 35 | Cartes membres (« Qui passe la séance ce soir ? », jumeaux ciné) et galerie d'avatars cliquable. | `carte_membre_html`, `carte_membre_cliquable`, `grille_avatars` |
 | `defilement.py` | 35 | Remontée en haut de page à chaque changement d'écran (page, fiche, retour), sans saut visible. | `remonter_si_demande` |
 | `graphes.py` | 30 | Thème Plotly commun : lisible d'abord (marges automatiques, textes contrastés, grilles discrètes). | `theme` |
 | `jaquettes.py` | 32 | Bandes de jaquettes non cliquables, avec pastilles (🆕, ↑2, ✅…) : aperçus et tests de l'admin. | `jaquettes` |
 | `logos_titres.py` | 22 | Logos « Ligne de fuite » des titres : nom de fichier (`static/logos/`) et dimensions d'origine. | `LOGOS` |
 | `mise_en_page.py` | 72 | Éléments de mise en page : titres « Ligne de fuite » (logo, titre, filet, sous-titre), titre de page, titre de section et grande bannière d'accueil (DeLorean). | `titre_fuite_html`, `titre_page`, `section`, `banniere`, `colonnes`, `selon_ecran` |
-| `sons.py` | 70 | Son de démarrage (`FFTP_Theme.mp3`), sons des réactions ❤️ 🤮 et interrupteur « Son ». | `installer` |
+| `sons.py` | 70 | Son de démarrage (`FFTP_Theme.mp3`), sons des réactions ❤️ 🤮 (ajout et retrait) et interrupteur « Son ». | `installer` |
 | `textes.py` | 57 | Petits morceaux de texte et de HTML des films : logo, année · genre · durée, note, origine, étoiles, résumé court. | `logo_html`, `meta_film`, `note_txt`, `origine_txt`, `etoiles`, `resume_court`, `balise_affiche` |
 | `theme.py` | 64 | Thème visuel « Vice ciné-club 88 MPH » : assemble le CSS de l'app à partir des fichiers de interface/style/. | `style`, `injecter_theme` |
 | `time_circuits.py` | 59 | Time Circuits de la DeLorean (88 MPH › Convecteur) : trois rangées d'afficheurs DESTINATION / PRESENT / LAST TIME DEPARTED. | `moment`, `circuits_temps` |
@@ -295,7 +298,7 @@ Tableau généré à partir des en-têtes des fichiers (toujours à jour avec le
 | `explorer.py` | 121 | Explorer : recherche (titre, acteur, réalisateur), filtres et tri — dont « Pour toi ». | `afficher` |
 | `fiche.py` | 139 | Fiche film en pleine page (style V8) : affiche, réactions, infos, carnet de séance, « pourquoi », films proches. | `afficher` |
 | `machine.py` | 245 | Machine à remonter le temps : « Tu as aimé… ? », destination année (cadran temporel), convecteur temporel (affiché au repos avant lancement). | `afficher` |
-| `mes_films.py` | 161 | Mes films : carnet de séance, favoris, à voir, pas pour moi — lignes compactes, recherche, filtre et tri. | `afficher` |
+| `mes_films.py` | 161 | Mes films : carnet de séance, favoris, à voir, pas pour moi — grandes cartes, recherche, filtre et tri. | `afficher` |
 | `profil.py` | 266 | Profil : en-tête avec grand avatar, Mon Rewind, jumeaux ciné, badges, préférences, avatar, infos, RGPD. | `afficher` |
 
 ### `vues/admin/` — Espace admin : un fichier par onglet. (11 fichiers, 1004 lignes)

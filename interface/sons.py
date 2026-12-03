@@ -2,7 +2,8 @@
 
 Un navigateur interdit tout son avant un premier geste : le thème se joue donc au premier clic ou à la première touche.
 L'interrupteur « Son » du bandeau le coupe, ainsi que les sons du cadran temporel (interface/cadran.html).
-Réactions : ❤️ ajouté → pizza.mp3 ; ❤️ retiré → Non_Salauds.mp3 ; 🤮 ajouté → pas_le_pied.mp3 (static/sons/).
+Réactions : ❤️ ajouté → pizza.mp3 ; ❤️ retiré → Non_Salauds.mp3 ; 🤮 ajouté → pas_le_pied.mp3 ;
+🤮 retiré → effacedelarealite.mp3 (static/sons/).
 Lancement du convecteur temporel : Bon-voyage-Attention-a-la-tete.mp3.
 Le code est exécuté dans la fenêtre parente : un code resté dans l'iframe cesserait de répondre au premier changement de page.
 
@@ -47,17 +48,17 @@ _JS = r"""<script>
       S.clip = c;
       c.play().catch(function(){});
     }
-    // lancement du convecteur temporel ; réactions des cartes et de la fiche : ❤️ ajouté, ❤️ retiré, 🤮 ajouté
+    // lancement du convecteur temporel ; réactions des cartes et de la fiche : ❤️ et 🤮, ajoutés ou retirés
     P.document.addEventListener('pointerdown', function(e){
       var b = e.target.closest && e.target.closest('button');
       if (!b) return;
       if (S.premierGeste && Date.now() - S.premierGeste < 80) return;  // le premier clic lance le thème
       var txt = b.textContent || '';
       if (txt.toLowerCase().indexOf('lancer le convecteur') >= 0) { jouer('Bon-voyage-Attention-a-la-tete.mp3'); return; }
-      if (!b.closest('[class*="st-key-reac"]')) return;
+      if (!b.closest('[class*="st-key-reac"],[class*="st-key-lfr_"]')) return;
       var actif = b.getAttribute('data-testid') === 'stBaseButton-primary';  // réaction déjà active
       if (txt.indexOf('❤') >= 0) jouer(actif ? 'Non_Salauds.mp3' : 'pizza.mp3');
-      else if (txt.indexOf('🤮') >= 0 && !actif) jouer('pas_le_pied.mp3');
+      else if (txt.indexOf('🤮') >= 0) jouer(actif ? 'effacedelarealite.mp3' : 'pas_le_pied.mp3');
     }, true);
     function premier(){
       if (S.demarre) return;

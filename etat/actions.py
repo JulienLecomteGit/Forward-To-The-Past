@@ -33,8 +33,20 @@ def basculer(tconst: str, type_: str, source: str = "") -> None:
         return
     actif = interactions.basculer(uid, tconst, type_, source)
     journal.journaliser(uid, f"{type_}_{'ajout' if actif else 'retrait'}", {"tconst": tconst, "source": source})
+    if not actif:
+        st.session_state["eteinte"] = (type_, tconst)
     icone, texte = MESSAGES[(type_, actif)]
     annoncer(texte, icone)
+
+
+def css_reaction_eteinte() -> str:
+    """CSS (à usage unique) qui fait « popper » l'emoji d'une réaction qu'on vient de retirer ; vide sinon."""
+    eteinte = st.session_state.pop("eteinte", None)
+    if not eteinte:
+        return ""
+    type_, tconst = eteinte
+    return (f'[class*="_{type_}_"][class*="{tconst}"] button p{{display:inline-block;position:relative;z-index:3;'
+            'animation:ft-pop .75s cubic-bezier(.3,1.4,.5,1)}')
 
 
 def noter(tconst: str, cle: str, source: str = "") -> None:
