@@ -13,6 +13,7 @@ import numpy as np
 import streamlit as st
 
 from config.affichage import DECENNIE_LIB, FILMS_PAR_RANGEE
+from config.reglages_moteur import LIBELLES
 from donnees import interactions, membres
 from interface.barres import gouts_html
 from interface.cartes import grille
@@ -62,6 +63,20 @@ def _bienvenue(ctx) -> str:
     return genres
 
 
+def _critere_principal_html(perso, selection) -> str:
+    """Remplace les pastilles de genres quand il n'y en a pas : le critère qui a le plus pesé sur les films affichés
+    (vide si aucun critère n'a apporté de points)."""
+    totaux = {}
+    for j in selection:
+        for k, v in perso.contributions(j).items():
+            totaux[k] = totaux.get(k, 0) + v
+    cle = max(totaux, key=totaux.get, default=None)
+    if cle is None or totaux[cle] <= 0:
+        return ""
+    return ('<div class="ft-gouts"><span class="lab">Ton flux en ce moment, critère principal :</span>'
+            f'<span class="ft-gout">{escape(LIBELLES.get(cle, cle))}</span></div>')
+
+
 def _selection_perso(ctx, perso, selection, genres):
     """🔥 Sélection personnelle + bouton « Autre sélection » (décale la sélection de 2 rangées)."""
     m = ctx.membre
@@ -70,7 +85,10 @@ def _selection_perso(ctx, perso, selection, genres):
             f"et {len(ctx.inter['dislike'])} film(s) 🤮 écartés.", logo="B")
     c1, c2 = colonnes(ctx.mobile, [4, 1], vertical_alignment="bottom")
     with c1:
-        st.html(gouts_html(perso.contexte.get("gouts", []), "Ton flux en ce moment :"))
+        puces = (gouts_html(perso.contexte.get("gouts", []), "Ton flux en ce moment :")
+                 or _critere_principal_html(perso, selection))
+        if puces:  # st.html refuse un contenu vide
+            st.html(puces)
     with c2:
         st.button("Autre sélection", icon=":material/refresh:", on_click=_melanger, width="stretch")
     grille(ctx.cat, selection, "perso", "reco_accueil", inter=ctx.inter, res=perso)
