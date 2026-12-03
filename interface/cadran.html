@@ -1101,7 +1101,15 @@ html,body{margin:0;background:transparent}</style></head><body>
           renderPresentTime();
           setInterval(renderPresentTime, 1000);
           if (window.frameElement && 'ResizeObserver' in window) {
-            const ajuster = () => { window.frameElement.style.height = Math.ceil(bezel.getBoundingClientRect().height) + 44 + 'px'; };
+            const ajuster = () => {
+              const boitier = bezel.getBoundingClientRect().height;
+              if (boitier < 50) return;  // onglet masqué : rien à mesurer
+              const h = Math.ceil(boitier) + 14 + 'px';
+              window.frameElement.style.height = h;
+              // le conteneur Streamlit garde sinon sa hauteur d'origine (380 px) : vide sous le cadran ou chevauchement
+              const bloc = window.frameElement.closest('[data-testid="stElementContainer"]');
+              if (bloc) { bloc.style.height = h; bloc.style.flex = '0 0 auto'; }
+            };
             new ResizeObserver(ajuster).observe(bezel);
             ajuster();
           }

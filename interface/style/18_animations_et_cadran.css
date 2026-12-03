@@ -46,6 +46,9 @@ iframe.stCustomComponentV1{min-height:46px}
 .cv.attente .cv-noeud{animation:cv-respire 2.4s ease-in-out infinite}
 .cv.attente .cv-titre{color:var(--ft-doux);letter-spacing:.2em}
 @media (prefers-reduced-motion:reduce){.cv.attente .cv-mystere span,.cv.attente .cv-tube b,.cv.attente .cv-noeud{animation:none}}
+/* conteneur du cadran : suit la hauteur de l'iframe une fois qu'elle a été calculée par cadran.html (attribut style) ;
+   tant qu'elle ne l'est pas, la hauteur d'origine est gardée (pas de chevauchement) */
+[data-testid="stElementContainer"]:has(>iframe[srcdoc*="ft-destination-circuit"][style*="height"]){height:auto!important;flex:0 0 auto!important}
 /* pont caché du cadran temporel (88 MPH › Destination année) : le champ reçoit l'année validée par le cadran */
 .st-key-dest_pont{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
 @media (prefers-reduced-motion:reduce){

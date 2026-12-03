@@ -2,6 +2,8 @@
 
 [![Ouvrir dans Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://forward-to-the-past.streamlit.app/) · **App en ligne : https://forward-to-the-past.streamlit.app/**
 
+Version 12.1.1 (03/12/2026) · corrections d'affichage **mobile** : bandeau sur une ligne (membre en avatar), genre des cartes et libellés non coupés, hauteur du cadran temporel, bandeau et barre du bas fixes pendant le fondu.
+
 **Version 12.1** (02/12/2026) · nouveautés **d'interface** (le moteur ne change pas) : retour en haut de page sans saut, **titres « Ligne de fuite »** (logo, titre, filet, sous-titre), animations (titres, cartes, réactions), **cadran temporel** pour choisir l'année de destination, convecteur affiché dès le chargement, et **sons** (thème au premier clic, réactions ❤️ 🤮, cadran) avec interrupteur « Son ». Détails et limites : section « Historique des versions » en bas de ce fichier.
 
 Version 12 (01/12/2026) · nouveauté : le critère « 📖 Histoire » compare le **sens** des synopsis (vecteurs du modèle Voyage-4-nano, synopsis FR + synopsis original + mots-clés TMDB, 2 048 dimensions, calculés hors de l'app) au lieu des mots du résumé anglais (TF-IDF). Fichiers `data/vecteurs_voyage4nano.npz` et `.json` ; sans eux, retour automatique au TF-IDF de la V10.5. Détails : section « Historique des versions » en bas de ce fichier.
@@ -310,6 +312,10 @@ Réextraire `Forward_To_The_Past_V12.zip` (V12 d'origine). Le moteur étant inch
 | Le « pop » des réactions ne se voyait pas | le thème force `transform:none!important` sur ces boutons | animation sur `scale`/`rotate` de l'emoji |
 | Rectangle noir derrière le cadran | `color-scheme: dark` dans la page de l'iframe la rend opaque | propriété retirée de `interface/cadran.html` |
 | Carré autour de l'emoji actif et au survol | fond d'origine du thème | fond transparent forcé pour les réactions |
+| **Mobile** : pseudo du membre écrit à la verticale dans le bandeau, grand vide sous le bandeau | l'interrupteur « Son » ne laissait plus de place | sur mobile : membre = avatar seul, « ? » masqués, une ligne (Admin en cadenas sous 385 px) ; marge haute pour la barre Streamlit Cloud |
+| **Mobile** : genre coupé (« Comé… ») sur les cartes, « Comédie drama… » dans le Profil | cartes étroites | réactions ❤️ ➕ 🤮 sous l'année et le genre ; libellés sur deux lignes |
+| Vide sous le cadran temporel (ou chevauchement) | le conteneur Streamlit gardait 380 px | il suit la hauteur calculée par `cadran.html` |
+| La barre du bas et le bandeau glissaient pendant le fondu | fondu appliqué à tous les éléments | bandeau et barre exclus du fondu (mobile) |
 | La barre de recherche « sautait » à l'ouverture d'une page | l'iframe démarrait à 2 px puis passait à 46 px | `iframe.stCustomComponentV1{min-height:46px}` |
 | Ancien son entendu après remplacement d'un MP3 | Streamlit sert `static/` avec un cache de 10 ans | adresses des sons suffixées `?v=<date>` (`interface/sons.py`, `version_sons`) |
 
