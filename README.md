@@ -59,6 +59,7 @@ python -m streamlit run app.py
 | Tester sur le téléphone (même Wi-Fi) | `python -m streamlit run app.py --server.address 0.0.0.0` puis `http://IP-DU-PC:8501` sur le téléphone (`ipconfig` donne l'IP) |
 | Port 8501 déjà pris | `python -m streamlit run app.py --server.port 8502` |
 | Recréer les membres fictifs | `python -m demo.generation --nb 180 --reset` |
+| Vider, ajouter (à partir de 1) ou recréer les membres fictifs depuis l'app | Admin › 📜 Journal & base › Membres fictifs |
 | Base neuve | supprimer `data/fttp.db` puis relancer l'app (recréée automatiquement) |
 
 Dans VS Code, `Ctrl+Maj+P` › **Python: Select Interpreter** › `.venv`.

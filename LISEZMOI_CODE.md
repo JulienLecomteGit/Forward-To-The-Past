@@ -32,6 +32,7 @@ python -m streamlit run app.py          # → http://localhost:8501
 | Besoin | Commande |
 |---|---|
 | Recréer les membres fictifs | `python -m demo.generation --nb 180 --reset` |
+| Vider, ajouter (à partir de 1) ou recréer les membres fictifs depuis l'app | Admin › 📜 Journal & base › Membres fictifs |
 | Utiliser une autre base | variable d'environnement `FTTP_BDD` = chemin du fichier `.db` (sinon `data/fttp.db`) |
 | Mot de passe admin réel | `.streamlit/secrets.toml` → `ADMIN_MDP = "…"` (sinon variable `FTTP_ADMIN_MDP`, sinon « 007 » de démo) |
 
@@ -217,8 +218,8 @@ Tableau généré à partir des en-têtes des fichiers (toujours à jour avec le
 | `catalogue.py` | 200 | Catalogue de films : recherche du fichier CSV, contrôle et nettoyage des colonnes, index (genres, personnes, résumés TF-IDF) et recherche par titre ou par nom. | `chemin_csv`, `Catalogue`, `lire_catalogue` |
 | `interactions.py` | 68 | Avis des membres (table interactions) : ❤️ j'aime, 🤮 pas pour moi, ➕ à voir, déjà vu, notes. | `interactions`, `basculer`, `noter`, `toutes_interactions`, `version_communaute` |
 | `journal.py` | 20 | Journal d'activité (table evenements) : connexions, recherches, fiches ouvertes, actions de l'admin. | `journaliser` |
-| `membres.py` | 168 | Membres (tables utilisateurs et preferences) : inscription, connexion, profil, goûts déclarés, export et suppression RGPD, comptes de démonstration. | `creer_membre`, `email_existe`, `authentifier`, `membre`, `modifier_membre`, `changer_mdp`, `supprimer_membre`, `export_membre`, `ecrire_preferences`, `enregistrer_preferences`, `preferences`, `membres_demo`, `connecter_demo`, `liste_pour_selection` |
-| `reglages.py` | 36 | Réglages du moteur enregistrés par l'admin (table parametres) : lecture, écriture, date de modification. | `lire_parametres`, `ecrire_parametres`, `date_parametres` |
+| `membres.py` | 182 | Membres (tables utilisateurs et preferences) : inscription, connexion, profil, goûts déclarés, export et suppression RGPD, comptes de démonstration. | `creer_membre`, `email_existe`, `authentifier`, `membre`, `modifier_membre`, `changer_mdp`, `supprimer_membre`, `export_membre`, `ecrire_preferences`, `enregistrer_preferences`, `preferences`, `nb_fictifs`, `supprimer_fictifs`, `membres_demo`, `connecter_demo`, `liste_pour_selection` |
+| `reglages.py` | 50 | Réglages du moteur et choix « sans membres fictifs » enregistrés par l'admin (table parametres). | `lire_parametres`, `ecrire_parametres`, `date_parametres`, `fictifs_retires`, `noter_fictifs_retires` |
 | `securite.py` | 39 | Mots de passe : empreinte PBKDF2-SHA256 (600 000 itérations, sel unique — recommandation OWASP), vérification, robustesse. | `hacher`, `verifier`, `robustesse` |
 
 ### `medias/` — Images : jaquettes des films, avatars des membres. (3 fichiers, 216 lignes)
@@ -310,7 +311,7 @@ Tableau généré à partir des en-têtes des fichiers (toujours à jour avec le
 | `comparaison.py` | 32 | Espace admin › comparaison de deux classements : pastilles 🆕 nouveau, ↑ monte, ↓ descend, et bilan chiffré. | `comparer_classements`, `bilan_html` |
 | `connexion.py` | 57 | Espace admin › écran du code d'accès (5 essais puis 60 s d'attente) et mot de passe attendu. | `mdp_attendu`, `afficher` |
 | `onglet_avatars.py` | 56 | Espace admin › onglet 🖼️ Avatars : import d'une planche 3 × 2 découpée automatiquement, renommer, classer, masquer. | `afficher` |
-| `onglet_journal.py` | 56 | Espace admin › onglet 📜 Journal & base : journal d'activité filtrable, taille de la base, copie téléchargeable, régénération des membres fictifs (démo). | `afficher` |
+| `onglet_journal.py` | 108 | Espace admin › onglet 📜 Journal & base : journal d'activité filtrable, taille de la base, copie téléchargeable, suppression, ajout et recréation des membres fictifs (démo). | `afficher` |
 | `onglet_membres.py` | 119 | Espace admin › onglet 👥 Membres : tableau filtrable, export CSV, fiche détaillée d'un membre (goûts, recommandations actuelles, export RGPD, suppression). | `afficher` |
 | `onglet_qualite.py` | 105 | Espace admin › onglet 🧪 Qualité du moteur : test hors-ligne (on cache 20 % des films aimés), scores, graphique, exemple concret pour un membre, puis simulation « le membre a-t-il la main ? ». | `afficher` |
 | `onglet_reglages.py` | 164 | Espace admin › onglet 🎛️ Réglages du moteur : recette du moteur, profils prêts à l'emploi, curseurs rangés en cartes, brouillon / enregistrement, et aperçu en direct (réglages enregistrés vs brouillon). | `lire_brouillon`, `afficher` |

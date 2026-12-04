@@ -52,11 +52,17 @@ def afficher(ctx):
                 lignes = interactions.toutes_interactions()
                 prefs = {r["utilisateur_id"]: membres.preferences(r["utilisateur_id"]) for r in base.requete("SELECT utilisateur_id FROM preferences")}
                 a, exemples = evaluer(cat, lignes, prefs, parametres(), k=k, nb_max=nb, details=True)
-                b = evaluer(cat, lignes, prefs, dict(PARAMS_DEFAUT, **lire_brouillon()), k=k, nb_max=nb)
-                a.loc[a.Méthode.str.startswith("Moteur"), "Méthode"] = "Moteur · réglages enregistrés"
-                b = b[b.Méthode.str.startswith("Moteur")].assign(Méthode="Moteur · brouillon")
-                ss.q_res = pd.concat([a.iloc[:1], b, a.iloc[1:]], ignore_index=True)
-                ss.q_ex = exemples
+                if exemples:
+                    b = evaluer(cat, lignes, prefs, dict(PARAMS_DEFAUT, **lire_brouillon()), k=k, nb_max=nb)
+                    a.loc[a.Méthode.str.startswith("Moteur"), "Méthode"] = "Moteur · réglages enregistrés"
+                    b = b[b.Méthode.str.startswith("Moteur")].assign(Méthode="Moteur · brouillon")
+                    ss.q_res = pd.concat([a.iloc[:1], b, a.iloc[1:]], ignore_index=True)
+                    ss.q_ex = exemples
+                else:
+                    ss.pop("q_res", None)
+                    ss.pop("q_ex", None)
+                    st.info("Test impossible : il faut au moins un membre avec 8 films aimés. Aime davantage de films "
+                            "ou recrée les membres fictifs (📜 Journal & base).")
     res = ss.get("q_res")
     if res is not None:
         col_t = [c for c in res.columns if c.startswith("Taux")][0]

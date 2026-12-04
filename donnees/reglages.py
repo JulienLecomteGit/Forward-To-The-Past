@@ -1,7 +1,7 @@
 """Réglages du moteur enregistrés par l'admin (table parametres) : lecture, écriture, date de modification.
 
 Utilise     : donnees (base, journal)
-Utilisé par : etat (cache), vues/admin (onglet_reglages)
+Utilisé par : app, demo (generation), etat (cache), vues/admin (onglet_journal, onglet_reglages)
 """
 from __future__ import annotations
 
@@ -34,3 +34,17 @@ def date_parametres() -> str | None:
     with connexion() as con:
         r = con.execute("SELECT maj FROM parametres WHERE cle = 'moteur'").fetchone()
     return r["maj"] if r else None
+
+
+def fictifs_retires() -> bool:
+    """Vrai si l'admin a vidé les membres fictifs : une base vide n'est alors pas repeuplée au démarrage."""
+    with connexion() as con:
+        r = con.execute("SELECT valeur FROM parametres WHERE cle = 'sans_fictifs'").fetchone()
+    return bool(r and r["valeur"] == "1")
+
+
+def noter_fictifs_retires(retires: bool) -> None:
+    """Enregistre le choix de l'admin : travailler sans membres fictifs (True) ou avec (False)."""
+    with connexion() as con:
+        con.execute("INSERT INTO parametres(cle, valeur, maj) VALUES('sans_fictifs', ?, ?) ON CONFLICT(cle)"
+                    " DO UPDATE SET valeur=excluded.valeur, maj=excluded.maj", ("1" if retires else "0", maintenant()))

@@ -144,6 +144,20 @@ def preferences(uid: int, con=None) -> dict:
         return lire(c)
 
 
+def nb_fictifs() -> int:
+    """Nombre de membres fictifs (comptes de démonstration compris)."""
+    with connexion() as con:
+        return con.execute("SELECT COUNT(*) FROM utilisateurs WHERE est_fictif = 1").fetchone()[0]
+
+
+def supprimer_fictifs() -> int:
+    """Supprime les membres fictifs et toute leur activité (goûts, réactions, carnets, journal) ; les vrais
+    comptes ne sont pas touchés. Renvoie le nombre de membres supprimés."""
+    with connexion() as con:
+        con.execute("DELETE FROM evenements WHERE utilisateur_id IN (SELECT id FROM utilisateurs WHERE est_fictif = 1)")
+        return con.execute("DELETE FROM utilisateurs WHERE est_fictif = 1").rowcount
+
+
 def membres_demo() -> list[dict]:
     """Les 8 comptes de démonstration proposés sur la page d'accueil publique."""
     with connexion() as con:

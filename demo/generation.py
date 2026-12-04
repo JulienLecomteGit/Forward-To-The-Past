@@ -42,7 +42,7 @@ from demo.profils import (
     VIDES,
     VILLES,
 )
-from donnees import base, membres, securite
+from donnees import base, membres, reglages, securite
 from donnees.catalogue import Catalogue, chemin_csv, lire_catalogue
 from medias import avatars
 from outils.calcul import proximite, ramener_entre_0_et_1
@@ -88,15 +88,17 @@ def generer(cat: Catalogue, nb: int = 180, graine: int = 1985, reset: bool = Fal
     hasard : le changer changerait la base de démo produite."""
     base.initialiser()
     if reset:
-        with base.connexion() as con:
-            con.execute("DELETE FROM utilisateurs WHERE est_fictif = 1")
+        membres.supprimer_fictifs()
+    reglages.noter_fictifs_retires(False)
     rng = np.random.default_rng(graine)
     rnd = random.Random(graine)
     maintenant = datetime.now().replace(microsecond=0)
     poids_tribus = np.array([t[5] for t in TRIBUS], float)
     poids_tribus /= poids_tribus.sum()
     gen = _Generation(cat, rng, rnd, maintenant, _films_cultes(cat, rng))
-    profils = [_tirer_profil(gen, k, poids_tribus) for k in range(nb)]
+    presents = {r["pseudo"] for r in base.requete("SELECT pseudo FROM utilisateurs WHERE est_demo = 1")}
+    demos = [d for d in DEMOS if d["pseudo"] not in presents]  # un compte de démo n'est jamais créé deux fois
+    profils = [_tirer_profil(gen, demos[k] if k < len(demos) else None, poids_tribus) for k in range(nb)]
     _rendre_adresses_uniques(profils)
     hashes = _hacher_mots_de_passe(len(profils))
     with base.connexion() as con:
@@ -120,10 +122,9 @@ def _films_cultes(cat: Catalogue, rng) -> dict:
     return cultes
 
 
-def _tirer_profil(gen: _Generation, k: int, poids_tribus) -> dict:
-    """Identité, tribu, préférences et date d'inscription du k-ième membre (les premiers sont les comptes DEMOS)."""
+def _tirer_profil(gen: _Generation, demo: dict | None, poids_tribus) -> dict:
+    """Identité, tribu, préférences et date d'inscription d'un membre (`demo` : modèle d'un compte de démo)."""
     cat, rng, rnd, maintenant = gen.cat, gen.rng, gen.rnd, gen.maintenant
-    demo = DEMOS[k] if k < len(DEMOS) else None
     t = demo["tribu"] if demo else int(rng.choice(len(TRIBUS), p=poids_tribus))
     nom_t, genres_t, decs_t, origine_t, style_t, _ = TRIBUS[t]
     genres = rnd.sample(genres_t, k=min(len(genres_t), rnd.randint(2, 3)))

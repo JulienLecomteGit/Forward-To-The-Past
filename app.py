@@ -13,7 +13,7 @@ st.set_page_config(page_title="Forward To The Past · Ciné-club 88 MPH", page_i
                    initial_sidebar_state="collapsed")
 
 from demo.generation import generer as generer_demo  # noqa: E402
-from donnees import base  # noqa: E402
+from donnees import base, reglages  # noqa: E402
 from medias import avatars  # noqa: E402
 from etat.actions import afficher_toasts, css_reaction_eteinte  # noqa: E402
 from etat.cache import catalogue  # noqa: E402
@@ -87,7 +87,7 @@ def main():
     if cat is None:
         st.stop()
     base.initialiser()
-    if base.nb_membres() == 0:
+    if base.nb_membres() == 0 and not reglages.fictifs_retires():
         barre = st.progress(0.0, "Première mise en route : création des membres fictifs…")
         stats = generer_demo(cat, progression=lambda x: barre.progress(x, "Création des membres fictifs…"))
         barre.empty()

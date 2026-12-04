@@ -14,10 +14,14 @@ from donnees import base, interactions
 def charger() -> dict:
     """Lit en une fois tout ce qu'affichent les onglets : membres, interactions, événements, préférences, séances."""
     m = pd.DataFrame(base.requete("SELECT id, email, prenom, nom, pseudo, avatar, tranche_age, ville, newsletter, "
-                                 "date_inscription, derniere_connexion, est_fictif FROM utilisateurs"))
+                                 "date_inscription, derniere_connexion, est_fictif FROM utilisateurs"),
+                     columns=["id", "email", "prenom", "nom", "pseudo", "avatar", "tranche_age", "ville", "newsletter",
+                              "date_inscription", "derniere_connexion", "est_fictif"])  # colonnes même si base vide
     i = pd.DataFrame(interactions.toutes_interactions(), columns=["uid", "tconst", "type", "valeur", "date"])
-    e = pd.DataFrame(base.requete("SELECT id, utilisateur_id AS uid, type, detail, date FROM evenements"))
-    p = pd.DataFrame(base.requete("SELECT * FROM preferences"))
+    e = pd.DataFrame(base.requete("SELECT id, utilisateur_id AS uid, type, detail, date FROM evenements"),
+                     columns=["id", "uid", "type", "detail", "date"])
+    p = pd.DataFrame(base.requete("SELECT * FROM preferences"),
+                     columns=["utilisateur_id", "genres", "decennies", "format_duree", "origine", "style", "maj"])
     sea = pd.DataFrame(base.requete("SELECT utilisateur_id AS uid, tconst, date_seance, lieu, note FROM seances"),
                        columns=["uid", "tconst", "date_seance", "lieu", "note"])
     for df, col in ((m, "date_inscription"), (m, "derniere_connexion"), (i, "date"), (e, "date")):
