@@ -36,29 +36,32 @@ Liens du projet : https://github.com/JulienLecomteGit/Forward-To-The-Past · htt
 ## ⚡ Lignes de commande (terminal VS Code : Terminal › Nouveau terminal)
 
 ```powershell
-# 1. Se placer dans le dossier du projet
+# 1. Se placer dans le dossier du projet (celui qui contient app.py)
 cd "C:\chemin\vers\Forward_To_The_Past_V13"
 
-# 2. Créer l'environnement virtuel (une seule fois)
-py -3.12 -m venv .venv
+# 2. Vérifier Python (3.12)
+python --version
 
-# 3. Activer l'environnement (à chaque nouveau terminal)
-.\.venv\Scripts\Activate.ps1
+# 3. Créer l'environnement virtuel (une seule fois)
+if (-not (Test-Path ".\.venv\Scripts\python.exe")) {
+    python -m venv .venv
+}
 
 # 4. Installer les librairies (une seule fois)
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 
 # 5. Lancer l'app → http://localhost:8501   (Ctrl+C pour arrêter)
-python -m streamlit run app.py
+.\.venv\Scripts\python.exe -m streamlit run app.py
 ```
+
+Les fois suivantes, seules les étapes 1 et 5 sont nécessaires. Aucune activation de l'environnement n'est requise.
 
 | Option | Commande |
 |---|---|
-| Activation bloquée par Windows | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` (une seule fois), puis refaire l'étape 3 |
-| Tester sur le téléphone (même Wi-Fi) | `python -m streamlit run app.py --server.address 0.0.0.0` puis `http://IP-DU-PC:8501` sur le téléphone (`ipconfig` donne l'IP) |
-| Port 8501 déjà pris | `python -m streamlit run app.py --server.port 8502` |
-| Recréer les membres fictifs | `python -m demo.generation --nb 180 --reset` |
+| Tester sur le téléphone (même Wi-Fi) | `.\.venv\Scripts\python.exe -m streamlit run app.py --server.address 0.0.0.0` puis `http://IP-DU-PC:8501` sur le téléphone (`ipconfig` donne l'IP) |
+| Port 8501 déjà pris | `.\.venv\Scripts\python.exe -m streamlit run app.py --server.port 8502` |
+| Recréer les membres fictifs | `.\.venv\Scripts\python.exe -m demo.generation --nb 180 --reset` |
 | Vider, ajouter (à partir de 1) ou recréer les membres fictifs depuis l'app | Admin › 📜 Journal & base › Membres fictifs |
 | Base neuve | supprimer `data/fttp.db` puis relancer l'app (recréée automatiquement) |
 
